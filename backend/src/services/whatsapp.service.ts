@@ -7,11 +7,8 @@ export interface WhatsAppOrderItemInput {
 
 export interface WhatsAppMessageInput {
   storeName: string;
-  orderNumber: string;
   customerFullName: string;
   customerPhone?: string | null;
-  deliveryMethod?: string | null;
-  deliveryAddress?: string | null;
   customerNotes?: string | null;
   items: WhatsAppOrderItemInput[];
   totalAmount: number;
@@ -32,7 +29,7 @@ export function normalizeWhatsAppPhone(rawPhone: string): string {
 
 export function buildWhatsAppOrderMessage(input: WhatsAppMessageInput): string {
   const lines: string[] = [
-    `¡Hola ${input.storeName}! Quiero realizar el siguiente pedido (#${input.orderNumber}):`,
+    `¡Hola ${input.storeName}! Quiero realizar el siguiente pedido:`,
     "",
   ];
 
@@ -48,16 +45,6 @@ export function buildWhatsAppOrderMessage(input: WhatsAppMessageInput): string {
 
   if (input.customerPhone?.trim()) {
     lines.push(`Teléfono: ${input.customerPhone.trim()}`);
-  }
-  if (input.deliveryMethod && input.deliveryMethod !== "A_CONVENIR") {
-    const label =
-      input.deliveryMethod === "ENVIO"
-        ? "Envío a domicilio"
-        : input.deliveryMethod === "RETIRO"
-          ? "Retiro en persona"
-          : input.deliveryMethod;
-    const addr = input.deliveryAddress?.trim() ? ` (${input.deliveryAddress.trim()})` : "";
-    lines.push(`Entrega: ${label}${addr}`);
   }
   if (input.customerNotes?.trim()) {
     lines.push(`Notas: ${input.customerNotes.trim()}`);

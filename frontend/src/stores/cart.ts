@@ -56,7 +56,7 @@ export function closeCart(): void {
 export function addToCart(
   item: Omit<CartItem, "quantity">,
   quantity = 1,
-  openDrawer = true
+  openDrawer = false
 ): void {
   const safeQty = Math.max(1, Math.min(99, Math.floor(quantity)));
   const current = cartItems.get();

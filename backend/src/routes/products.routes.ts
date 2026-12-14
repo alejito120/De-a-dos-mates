@@ -41,6 +41,10 @@ export function createProductsRouter(db: PrismaClient): Router {
       const availableOnly = req.query.available === "true";
       const includeInactive = req.query.includeInactive === "true" && hasValidAdminToken(req);
       const sort = typeof req.query.sort === "string" ? req.query.sort : "newest";
+      const minPriceRaw = req.query.minPrice ? Number(req.query.minPrice) : null;
+      const maxPriceRaw = req.query.maxPrice ? Number(req.query.maxPrice) : null;
+      const minPrice = minPriceRaw !== null && Number.isFinite(minPriceRaw) ? minPriceRaw : null;
+      const maxPrice = maxPriceRaw !== null && Number.isFinite(maxPriceRaw) ? maxPriceRaw : null;
       const page = Math.max(1, Number(req.query.page) || 1);
       const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 24));
 
@@ -65,6 +69,14 @@ export function createProductsRouter(db: PrismaClient): Router {
         ...(featuredOnly ? { isFeatured: true } : {}),
         ...(availableOnly ? { isAvailable: true } : {}),
         ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+        ...(minPrice !== null || maxPrice !== null
+          ? {
+              price: {
+                ...(minPrice !== null ? { gte: minPrice } : {}),
+                ...(maxPrice !== null ? { lte: maxPrice } : {}),
+              },
+            }
+          : {}),
         ...(search
           ? {
               OR: [

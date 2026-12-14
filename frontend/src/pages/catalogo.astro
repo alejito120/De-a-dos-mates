@@ -10,9 +10,10 @@ let products: Product[] = [];
 
 try {
   const [cats, prodRes] = await Promise.all([
-    fetchCategories(false),
+    fetchCategories(),
     fetchProducts({
       category: initialCategorySlug || undefined,
+      available: initialCategorySlug === "termos" ? true : undefined,
       limit: 60,
     }),
   ]);

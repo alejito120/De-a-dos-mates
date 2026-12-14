@@ -9,7 +9,7 @@ import {
   removeFromCart,
   updateCartQuantity,
 } from "../stores/cart";
-import { createWhatsAppOrder, formatPriceArs, resolveAssetUrl } from "../lib/api";
+import { createWhatsAppCheckout, formatPriceArs, resolveAssetUrl } from "../lib/api";
 
 type DrawerStep = "cart" | "customer_form" | "success";
 
@@ -25,8 +25,8 @@ export default function CartDrawer() {
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [orderResult, setOrderResult] = useState<{
-    orderNumber: string;
+  const [checkoutResult, setCheckoutResult] = useState<{
+    customerName: string;
     whatsappUrl: string;
     whatsappMessage: string;
   } | null>(null);
@@ -38,7 +38,7 @@ export default function CartDrawer() {
     closeCart();
     if (step === "success") {
       setStep("cart");
-      setOrderResult(null);
+      setCheckoutResult(null);
     }
   };
 
@@ -53,7 +53,7 @@ export default function CartDrawer() {
 
     setSubmitting(true);
     try {
-      const response = await createWhatsAppOrder({
+      const response = await createWhatsAppCheckout({
         customerFirstName: firstName.trim(),
         customerLastName: lastName.trim(),
         customerPhone: phone.trim() || undefined,
@@ -64,8 +64,8 @@ export default function CartDrawer() {
         })),
       });
 
-      setOrderResult({
-        orderNumber: response.order.orderNumber,
+      setCheckoutResult({
+        customerName: response.customerName,
         whatsappUrl: response.whatsappUrl,
         whatsappMessage: response.whatsappMessage,
       });
@@ -73,16 +73,16 @@ export default function CartDrawer() {
       setStep("success");
       window.open(response.whatsappUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo generar el pedido.");
+      setError(err instanceof Error ? err.message : "No se pudo generar el mensaje.");
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleCopyMessage = async () => {
-    if (!orderResult) return;
+    if (!checkoutResult) return;
     try {
-      await navigator.clipboard.writeText(orderResult.whatsappMessage);
+      await navigator.clipboard.writeText(checkoutResult.whatsappMessage);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -283,10 +283,10 @@ export default function CartDrawer() {
             </form>
           )}
 
-          {step === "success" && orderResult && (
+          {step === "success" && checkoutResult && (
             <div className="space-y-4">
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-                <p className="text-sm font-bold">¡Pedido #{orderResult.orderNumber} generado!</p>
+                <p className="text-sm font-bold">¡Listo, {checkoutResult.customerName}!</p>
                 <p className="mt-1 text-xs">
                   Se abrió WhatsApp con el detalle de tu carrito. Si tu navegador bloqueó la ventana
                   emergente, tocá el botón de abajo.
@@ -294,11 +294,11 @@ export default function CartDrawer() {
               </div>
 
               <pre className="whitespace-pre-wrap rounded-xl border border-stone-200 bg-white p-3.5 text-xs text-stone-700">
-                {orderResult.whatsappMessage}
+                {checkoutResult.whatsappMessage}
               </pre>
 
               <a
-                href={orderResult.whatsappUrl}
+                href={checkoutResult.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95"
@@ -348,7 +348,7 @@ export default function CartDrawer() {
               disabled={submitting}
               className="w-full rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95 disabled:opacity-60 cursor-pointer"
             >
-              {submitting ? "Generando pedido..." : "Enviar pedido por WhatsApp"}
+              {submitting ? "Preparando mensaje..." : "Enviar pedido por WhatsApp"}
             </button>
             <button
               type="button"

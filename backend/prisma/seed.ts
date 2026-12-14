@@ -17,7 +17,7 @@ const CATEGORIES: SeedCategory[] = [
   {
     name: "Mates",
     slug: "mates",
-    description: "Mates artesanales y clásicos en calabaza, algarrobo, acero y más.",
+    description: "Mates artesanales en cuero, cuero crudo y madera.",
     displayOrder: 1,
     attributeSchema: [
       {
@@ -25,8 +25,8 @@ const CATEGORIES: SeedCategory[] = [
         label: "Material",
         type: "select",
         required: true,
-        allowCustom: true,
-        options: ["Calabaza", "Algarrobo", "Acero inoxidable", "Vidrio", "Cerámica"],
+        allowCustom: false,
+        options: ["Cuero", "Cuero crudo", "Madera"],
       },
       {
         key: "modelo",
@@ -172,7 +172,7 @@ interface SeedProduct {
 const PRODUCTS: SeedProduct[] = [
   {
     categorySlug: "mates",
-    name: "Mate Imperial Calabaza Virola Cincelada",
+    name: "Mate Imperial Cuero Virola Cincelada",
     slug: "mate-imperial-calabaza-virola-cincelada",
     sku: "MAT-IMP-001",
     description:
@@ -181,14 +181,14 @@ const PRODUCTS: SeedProduct[] = [
     compareAtPrice: 42000,
     isFeatured: true,
     attributes: {
-      material: "Calabaza",
+      material: "Cuero",
       modelo: "Imperial",
       virolaCincelada: true,
     },
   },
   {
     categorySlug: "mates",
-    name: "Mate Camionero Algarrobo Liso",
+    name: "Mate Camionero Madera Liso",
     slug: "mate-camionero-algarrobo-liso",
     sku: "MAT-CAM-002",
     description:
@@ -196,8 +196,23 @@ const PRODUCTS: SeedProduct[] = [
     price: 24900,
     isFeatured: true,
     attributes: {
-      material: "Algarrobo",
+      material: "Madera",
       modelo: "Camionero",
+      virolaCincelada: false,
+    },
+  },
+  {
+    categorySlug: "mates",
+    name: "Mate Torpedo Cuero Crudo",
+    slug: "mate-torpedo-cuero-crudo",
+    sku: "MAT-TOR-003",
+    description:
+      "Mate torpedo forrado en cuero crudo artesanal con base firme y virola lisa.",
+    price: 32500,
+    isFeatured: false,
+    attributes: {
+      material: "Cuero crudo",
+      modelo: "Torpedo",
       virolaCincelada: false,
     },
   },
@@ -367,7 +382,11 @@ async function main() {
 
     await prisma.product.upsert({
       where: { slug: prod.slug },
-      update: {},
+      update: {
+        name: prod.name,
+        description: prod.description,
+        attributes: JSON.stringify(prod.attributes),
+      },
       create: {
         categoryId,
         name: prod.name,

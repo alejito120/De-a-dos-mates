@@ -13,19 +13,17 @@ describe("whatsapp.service", () => {
   it("builds structured order message with customer full name and item list", () => {
     const message = buildWhatsAppOrderMessage({
       storeName: "De a dos mates",
-      orderNumber: "DM-20261214-ABCD",
       customerFullName: "Juan Pérez",
       customerNotes: "Sin bombilla extra",
       items: [
-        { productName: "Mate Imperial Calabaza", quantity: 1, unitPrice: 38500, subtotal: 38500 },
+        { productName: "Mate Imperial Cuero Virola Cincelada", quantity: 1, unitPrice: 38500, subtotal: 38500 },
         { productName: "Yerba Baldo 1kg Despalada", quantity: 2, unitPrice: 11200, subtotal: 22400 },
       ],
       totalAmount: 60900,
     });
 
     expect(message).toContain("¡Hola De a dos mates!");
-    expect(message).toContain("#DM-20261214-ABCD");
-    expect(message).toContain("1x Mate Imperial Calabaza");
+    expect(message).toContain("1x Mate Imperial Cuero Virola Cincelada");
     expect(message).toContain("2x Yerba Baldo 1kg Despalada");
     expect(message).toContain("Nombre y Apellido: Juan Pérez");
     expect(message).toContain("Notas: Sin bombilla extra");

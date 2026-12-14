@@ -55,7 +55,6 @@ model Product {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   images         ProductImage[]
-  orderItems     OrderItem[]
 
   @@index([categoryId])
   @@index([isActive, isFeatured])
@@ -71,42 +70,5 @@ model ProductImage {
   displayOrder Int      @default(0)
   createdAt    DateTime @default(now())
 
-  @@index([productId])
-}
-
-model Order {
-  id                Int         @id @default(autoincrement())
-  orderNumber       String      @unique @db.NVarChar(40)
-  customerFirstName String      @db.NVarChar(100)
-  customerLastName  String      @db.NVarChar(100)
-  customerName      String      @db.NVarChar(200)
-  customerPhone     String?     @db.NVarChar(50)
-  customerNotes     String?     @db.NVarChar(1000)
-  deliveryMethod    String      @default("A_CONVENIR") @db.NVarChar(40)
-  deliveryAddress   String?     @db.NVarChar(300)
-  status            String      @default("PENDING_WHATSAPP") @db.NVarChar(40)
-  totalAmount       Decimal     @db.Decimal(10, 2)
-  whatsappMessage   String      @db.NVarChar(Max)
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
-  items             OrderItem[]
-
-  @@index([createdAt])
-  @@index([status])
-}
-
-model OrderItem {
-  id           Int      @id @default(autoincrement())
-  orderId      Int
-  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId    Int?
-  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  productName  String   @db.NVarChar(180)
-  categoryName String   @db.NVarChar(120)
-  unitPrice    Decimal  @db.Decimal(10, 2)
-  quantity     Int
-  subtotal     Decimal  @db.Decimal(10, 2)
-
-  @@index([orderId])
   @@index([productId])
 }

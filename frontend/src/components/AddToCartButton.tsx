@@ -30,7 +30,7 @@ export default function AddToCartButton({
     addToCart(
       { productId, slug, name, categoryName, price, imageUrl },
       qty,
-      true
+      false
     );
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);

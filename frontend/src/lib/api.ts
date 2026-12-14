@@ -59,62 +59,6 @@ export interface StoreSettings {
   storeName: string;
 }
 
-export interface OrderItemDTO {
-  id: number;
-  productId: number | null;
-  productName: string;
-  categoryName: string;
-  unitPrice: number;
-  quantity: number;
-  subtotal: number;
-}
-
-export interface OrderDTO {
-  id: number;
-  orderNumber: string;
-  customerFirstName: string;
-  customerLastName: string;
-  customerName: string;
-  customerPhone: string | null;
-  customerNotes: string | null;
-  deliveryMethod: string;
-  deliveryAddress: string | null;
-  status: string;
-  totalAmount: number;
-  whatsappMessage: string;
-  createdAt: string;
-  items: OrderItemDTO[];
-}
-
-export interface StatsResponse {
-  filters: {
-    period: string;
-    excludeCancelled: boolean;
-  };
-  summary: {
-    totalOrders: number;
-    totalUnits: number;
-    totalEstimatedAmount: number;
-    averageOrderValue: number;
-  };
-  topProducts: Array<{
-    productId: number | null;
-    productName: string;
-    categoryName: string;
-    totalUnits: number;
-    orderCount: number;
-    totalAmount: number;
-    isDeleted: boolean;
-  }>;
-  byCategory: Array<{
-    categoryName: string;
-    totalUnits: number;
-    orderCount: number;
-    totalAmount: number;
-  }>;
-  byStatus: Record<string, number>;
-}
-
 const PUBLIC_API_URL =
   import.meta.env.PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:3001";
 
@@ -210,11 +154,8 @@ export async function fetchPublicSettings(): Promise<StoreSettings> {
   return apiRequest<StoreSettings>("/api/settings/public");
 }
 
-export async function fetchCategories(includeInactive = false): Promise<Category[]> {
-  const qs = includeInactive ? "?includeInactive=true" : "";
-  const data = await apiRequest<{ categories: Category[] }>(`/api/categories${qs}`, {
-    auth: includeInactive,
-  });
+export async function fetchCategories(): Promise<Category[]> {
+  const data = await apiRequest<{ categories: Category[] }>("/api/categories");
   return data.categories;
 }
 
@@ -225,6 +166,8 @@ export async function fetchProducts(params: {
   available?: boolean;
   includeInactive?: boolean;
   sort?: string;
+  minPrice?: number;
+  maxPrice?: number;
   page?: number;
   limit?: number;
   attributes?: Record<string, string>;
@@ -239,6 +182,8 @@ export async function fetchProducts(params: {
   if (params.available) searchParams.set("available", "true");
   if (params.includeInactive) searchParams.set("includeInactive", "true");
   if (params.sort) searchParams.set("sort", params.sort);
+  if (params.minPrice !== undefined) searchParams.set("minPrice", String(params.minPrice));
+  if (params.maxPrice !== undefined) searchParams.set("maxPrice", String(params.maxPrice));
   if (params.page) searchParams.set("page", String(params.page));
   if (params.limit) searchParams.set("limit", String(params.limit));
   if (params.attributes) {
@@ -263,20 +208,19 @@ export async function fetchProductBySlug(slug: string): Promise<Product | null> 
   }
 }
 
-export async function createWhatsAppOrder(payload: {
+export async function createWhatsAppCheckout(payload: {
   customerFirstName: string;
   customerLastName: string;
   customerPhone?: string;
   customerNotes?: string;
-  deliveryMethod?: "A_CONVENIR" | "RETIRO" | "ENVIO";
-  deliveryAddress?: string;
   items: Array<{ productId: number; quantity: number }>;
 }): Promise<{
-  order: OrderDTO;
+  customerName: string;
+  totalAmount: number;
   whatsappUrl: string;
   whatsappMessage: string;
 }> {
-  return apiRequest("/api/orders", {
+  return apiRequest("/api/checkout/whatsapp", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -355,69 +299,6 @@ export async function adminSetPrimaryImage(productId: number, imageId: number) {
   return apiRequest<{ image: Product["images"][number] }>(
     `/api/products/${productId}/images/${imageId}/primary`,
     { method: "PATCH", auth: true }
-  );
-}
-
-export async function adminCreateCategory(payload: Record<string, unknown>) {
-  return apiRequest<{ category: Category }>("/api/categories", {
-    method: "POST",
-    auth: true,
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function adminUpdateCategory(id: number, payload: Record<string, unknown>) {
-  return apiRequest<{ category: Category }>(`/api/categories/${id}`, {
-    method: "PUT",
-    auth: true,
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function adminDeleteCategory(id: number) {
-  return apiRequest<{ message: string }>(`/api/categories/${id}`, {
-    method: "DELETE",
-    auth: true,
-  });
-}
-
-export async function adminFetchOrders(params: { status?: string; search?: string } = {}) {
-  const qs = new URLSearchParams();
-  if (params.status) qs.set("status", params.status);
-  if (params.search) qs.set("search", params.search);
-  return apiRequest<{
-    orders: OrderDTO[];
-    pagination: { page: number; limit: number; total: number; totalPages: number };
-  }>(`/api/orders${qs.toString() ? `?${qs.toString()}` : ""}`, { auth: true });
-}
-
-export async function adminUpdateOrderStatus(id: number, status: string) {
-  return apiRequest<{ order: OrderDTO }>(`/api/orders/${id}/status`, {
-    method: "PATCH",
-    auth: true,
-    body: JSON.stringify({ status }),
-  });
-}
-
-export async function adminDeleteOrder(id: number) {
-  return apiRequest<{ message: string }>(`/api/orders/${id}`, {
-    method: "DELETE",
-    auth: true,
-  });
-}
-
-export async function adminFetchStats(params: {
-  period?: string;
-  excludeCancelled?: boolean;
-} = {}): Promise<StatsResponse> {
-  const qs = new URLSearchParams();
-  if (params.period) qs.set("period", params.period);
-  if (params.excludeCancelled !== undefined) {
-    qs.set("excludeCancelled", String(params.excludeCancelled));
-  }
-  return apiRequest<StatsResponse>(
-    `/api/stats${qs.toString() ? `?${qs.toString()}` : ""}`,
-    { auth: true }
   );
 }
 

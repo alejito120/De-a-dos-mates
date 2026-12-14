@@ -10,12 +10,9 @@ import {
   type Product,
 } from "../../lib/api";
 import ProductsManager from "./ProductsManager";
-import CategoriesManager from "./CategoriesManager";
-import OrdersManager from "./OrdersManager";
-import StatsManager from "./StatsManager";
 import SettingsManager from "./SettingsManager";
 
-type AdminTab = "products" | "categories" | "orders" | "stats" | "settings";
+type AdminTab = "products" | "settings";
 
 export default function AdminApp() {
   const [adminUser, setAdminUser] = useState<{
@@ -37,7 +34,7 @@ export default function AdminApp() {
 
   const loadCatalogData = async () => {
     const [cats, prodsRes] = await Promise.all([
-      fetchCategories(true),
+      fetchCategories(),
       fetchProducts({ includeInactive: true, limit: 100 }),
     ]);
     setCategories(cats);
@@ -99,14 +96,16 @@ export default function AdminApp() {
       <div className="flex min-h-screen items-center justify-center bg-crema px-4">
         <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-8 shadow-md space-y-6">
           <div className="text-center">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-yerba-800 text-2xl text-white">
-              🧉
-            </span>
+            <img
+              src="/logo.png"
+              alt="De a dos mates"
+              className="mx-auto h-20 w-auto object-contain"
+            />
             <h1 className="mt-3 font-display text-2xl font-bold text-yerba-900">
               Gestión · De a dos mates
             </h1>
             <p className="mt-1 text-sm text-stone-500">
-              Ingresá con tu usuario administrador para gestionar productos y estadísticas.
+              Ingresá con tu usuario administrador para gestionar los productos de la tienda.
             </p>
           </div>
 
@@ -164,9 +163,6 @@ export default function AdminApp() {
 
   const tabs: Array<{ id: AdminTab; label: string }> = [
     { id: "products", label: "Productos" },
-    { id: "categories", label: "Categorías" },
-    { id: "orders", label: "Pedidos" },
-    { id: "stats", label: "Estadísticas" },
     { id: "settings", label: "Configuración" },
   ];
 
@@ -175,9 +171,11 @@ export default function AdminApp() {
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-yerba-800 text-lg text-white">
-              🧉
-            </span>
+            <img
+              src="/logo.png"
+              alt="De a dos mates"
+              className="h-12 w-auto object-contain"
+            />
             <div>
               <h1 className="font-display text-lg font-bold text-yerba-900">
                 Panel de Gestión · De a dos mates
@@ -229,11 +227,6 @@ export default function AdminApp() {
             onRefresh={loadCatalogData}
           />
         )}
-        {activeTab === "categories" && (
-          <CategoriesManager categories={categories} onRefresh={loadCatalogData} />
-        )}
-        {activeTab === "orders" && <OrdersManager />}
-        {activeTab === "stats" && <StatsManager />}
         {activeTab === "settings" && <SettingsManager />}
       </main>
     </div>

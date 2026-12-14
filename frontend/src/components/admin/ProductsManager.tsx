@@ -24,7 +24,6 @@ interface ProductFormState {
   id: number | null;
   categoryId: number;
   name: string;
-  sku: string;
   description: string;
   price: string;
   compareAtPrice: string;
@@ -86,7 +85,6 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
       id: null,
       categoryId: firstCat.id,
       name: "",
-      sku: "",
       description: "",
       price: "",
       compareAtPrice: "",
@@ -106,7 +104,6 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
       id: product.id,
       categoryId: product.categoryId,
       name: product.name,
-      sku: product.sku ?? "",
       description: product.description ?? "",
       price: String(product.price),
       compareAtPrice: product.compareAtPrice ? String(product.compareAtPrice) : "",
@@ -138,7 +135,6 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
       const payload = {
         categoryId: formState.categoryId,
         name: formState.name,
-        sku: formState.sku || null,
         description: formState.description || null,
         price: Number(formState.price),
         compareAtPrice: formState.compareAtPrice ? Number(formState.compareAtPrice) : null,
@@ -243,7 +239,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
         <div>
           <h2 className="text-xl font-bold text-yerba-900">Productos ({products.length})</h2>
           <p className="text-sm text-stone-500">
-            Creá, editá o eliminá mates, yerbas, termos, bombillas y nuevas categorías.
+            Creá, editá o eliminá mates, yerbas, termos y bombillas.
           </p>
         </div>
 
@@ -339,18 +335,6 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                 value={formState.compareAtPrice}
                 onChange={(e) => setFormState({ ...formState, compareAtPrice: e.target.value })}
                 placeholder="Para mostrar oferta"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-                SKU / Código (opcional)
-              </label>
-              <input
-                type="text"
-                value={formState.sku}
-                onChange={(e) => setFormState({ ...formState, sku: e.target.value })}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
               />
             </div>
@@ -591,7 +575,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar producto o SKU..."
+          placeholder="Buscar producto..."
           className="flex-1 min-w-52 rounded-xl border border-stone-300 px-3 py-2 text-sm"
         />
         <select
@@ -641,9 +625,6 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                       )}
                       <div>
                         <p className="font-bold text-stone-900">{product.name}</p>
-                        {product.sku && (
-                          <p className="text-xs text-stone-400">SKU: {product.sku}</p>
-                        )}
                       </div>
                     </div>
                   </td>

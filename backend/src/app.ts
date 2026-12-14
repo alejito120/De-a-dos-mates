@@ -9,8 +9,7 @@ import { createHealthRouter } from "./routes/health.routes.js";
 import { createAuthRouter } from "./routes/auth.routes.js";
 import { createCategoriesRouter } from "./routes/categories.routes.js";
 import { createProductsRouter } from "./routes/products.routes.js";
-import { createOrdersRouter } from "./routes/orders.routes.js";
-import { createStatsRouter } from "./routes/stats.routes.js";
+import { createCheckoutRouter } from "./routes/checkout.routes.js";
 import { createSettingsRouter } from "./routes/settings.routes.js";
 
 export function createApp(db: PrismaClient = prisma) {
@@ -43,8 +42,7 @@ export function createApp(db: PrismaClient = prisma) {
   app.use("/api/auth", createAuthRouter(db));
   app.use("/api/categories", createCategoriesRouter(db));
   app.use("/api/products", createProductsRouter(db));
-  app.use("/api/orders", createOrdersRouter(db));
-  app.use("/api/stats", createStatsRouter(db));
+  app.use("/api/checkout", createCheckoutRouter(db));
   app.use("/api/settings", createSettingsRouter(db));
 
   app.use((_req, res) => {
