@@ -1,0 +1,44 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CatalogExplorer from "../components/CatalogExplorer";
+import { fetchCategories, fetchProducts, type Category, type Product } from "../lib/api";
+
+const initialCategorySlug = Astro.url.searchParams.get("categoria") || "";
+
+let categories: Category[] = [];
+let products: Product[] = [];
+
+try {
+  const [cats, prodRes] = await Promise.all([
+    fetchCategories(false),
+    fetchProducts({
+      category: initialCategorySlug || undefined,
+      limit: 60,
+    }),
+  ]);
+  categories = cats;
+  products = prodRes.products;
+} catch {
+  // Handle offline backend gracefully
+}
+---
+
+<BaseLayout title="Catálogo | De a dos mates">
+  <section class="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+    <div class="mb-6">
+      <h1 class="font-display text-3xl font-bold text-yerba-900 sm:text-4xl">
+        Catálogo de productos
+      </h1>
+      <p class="mt-1 text-sm text-stone-600">
+        Filtrá por categoría y características para encontrar tu próximo mate, yerba, termo o bombilla.
+      </p>
+    </div>
+
+    <CatalogExplorer
+      client:load
+      initialCategories={categories}
+      initialProducts={products}
+      initialCategorySlug={initialCategorySlug}
+    />
+  </section>
+</BaseLayout>

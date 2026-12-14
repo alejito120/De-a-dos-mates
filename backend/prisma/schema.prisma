@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.NVarChar(180)
+  name         String   @db.NVarChar(120)
+  passwordHash String   @db.NVarChar(255)
+  role         String   @default("ADMIN") @db.NVarChar(40)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model StoreSetting {
+  key       String   @id @db.NVarChar(100)
+  value     String   @db.NVarChar(Max)
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id              Int       @id @default(autoincrement())
+  name            String    @db.NVarChar(120)
+  slug            String    @unique @db.NVarChar(140)
+  description     String?   @db.NVarChar(500)
+  imageUrl        String?   @db.NVarChar(500)
+  attributeSchema String    @default("[]") @db.NVarChar(Max)
+  displayOrder    Int       @default(0)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  products        Product[]
+}
+
+model Product {
+  id             Int            @id @default(autoincrement())
+  categoryId     Int
+  category       Category       @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name           String         @db.NVarChar(180)
+  slug           String         @unique @db.NVarChar(200)
+  sku            String?        @unique @db.NVarChar(80)
+  description    String?        @db.NVarChar(Max)
+  price          Decimal        @db.Decimal(10, 2)
+  compareAtPrice Decimal?       @db.Decimal(10, 2)
+  attributes     String         @default("{}") @db.NVarChar(Max)
+  isAvailable    Boolean        @default(true)
+  isFeatured     Boolean        @default(false)
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  images         ProductImage[]
+  orderItems     OrderItem[]
+
+  @@index([categoryId])
+  @@index([isActive, isFeatured])
+}
+
+model ProductImage {
+  id           Int      @id @default(autoincrement())
+  productId    Int
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url          String   @db.NVarChar(500)
+  altText      String?  @db.NVarChar(200)
+  isPrimary    Boolean  @default(false)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([productId])
+}
+
+model Order {
+  id                Int         @id @default(autoincrement())
+  orderNumber       String      @unique @db.NVarChar(40)
+  customerFirstName String      @db.NVarChar(100)
+  customerLastName  String      @db.NVarChar(100)
+  customerName      String      @db.NVarChar(200)
+  customerPhone     String?     @db.NVarChar(50)
+  customerNotes     String?     @db.NVarChar(1000)
+  deliveryMethod    String      @default("A_CONVENIR") @db.NVarChar(40)
+  deliveryAddress   String?     @db.NVarChar(300)
+  status            String      @default("PENDING_WHATSAPP") @db.NVarChar(40)
+  totalAmount       Decimal     @db.Decimal(10, 2)
+  whatsappMessage   String      @db.NVarChar(Max)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  items             OrderItem[]
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id           Int      @id @default(autoincrement())
+  orderId      Int
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    Int?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  productName  String   @db.NVarChar(180)
+  categoryName String   @db.NVarChar(120)
+  unitPrice    Decimal  @db.Decimal(10, 2)
+  quantity     Int
+  subtotal     Decimal  @db.Decimal(10, 2)
+
+  @@index([orderId])
+  @@index([productId])
+}

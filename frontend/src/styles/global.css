@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-yerba-900: #1b3022;
+  --color-yerba-800: #26422f;
+  --color-yerba-700: #33583f;
+  --color-yerba-600: #447152;
+  --color-yerba-100: #e7efe9;
+  --color-yerba-50: #f3f7f4;
+  --color-cuero-600: #8c5a2b;
+  --color-cuero-500: #b0743b;
+  --color-cuero-100: #f5ebd9;
+  --color-crema: #faf7f2;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-crema);
+  color: #1f241f;
+}
