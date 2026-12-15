@@ -14,7 +14,6 @@ try {
     fetchCategories(),
     fetchProducts({
       category: initialCategorySlug || undefined,
-      available: initialCategorySlug === "termos" ? true : undefined,
       limit: 60,
     }),
   ]);

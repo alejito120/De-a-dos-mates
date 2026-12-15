@@ -2,7 +2,11 @@
 
 @layer components {
   .add-cart-unavailable {
-    @apply inline-flex w-full items-center justify-center rounded-xl bg-stone-200 px-4 py-2.5 text-sm font-semibold text-stone-500;
+    @apply w-full rounded-xl bg-stone-200 px-4 py-2.5 text-center text-sm font-semibold text-stone-500 cursor-not-allowed;
+  }
+
+  .add-cart-unavailable-full {
+    @apply w-full rounded-xl bg-stone-200 px-6 py-3.5 text-center text-base font-bold text-stone-500 cursor-not-allowed;
   }
 
   .add-cart-btn-compact {

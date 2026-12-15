@@ -35,8 +35,7 @@ export default function CatalogExplorer({
     if (!selectedCategory) return;
 
     fetchProducts({
-      category: selectedCategory,
-      available: selectedCategory === "termos" ? true : undefined,
+      category: selectedCategory || undefined,
       limit: 100,
     })
       .then((res) => {
@@ -63,7 +62,7 @@ export default function CatalogExplorer({
   const availableTermoModels = useMemo(() => {
     const set = new Set<string>();
     for (const p of categorySourceProducts) {
-      if (p.category?.slug === "termos" && p.isAvailable && p.attributes.modelo) {
+      if (p.category?.slug === "termos" && p.attributes.modelo) {
         set.add(String(p.attributes.modelo));
       }
     }
@@ -73,7 +72,7 @@ export default function CatalogExplorer({
   const availableTermoColors = useMemo(() => {
     const set = new Set<string>();
     for (const p of categorySourceProducts) {
-      if (p.category?.slug === "termos" && p.isAvailable && p.attributes.color) {
+      if (p.category?.slug === "termos" && p.attributes.color) {
         set.add(String(p.attributes.color));
       }
     }
@@ -92,7 +91,6 @@ export default function CatalogExplorer({
 
     fetchProducts({
       category: selectedCategory || undefined,
-      available: selectedCategory === "termos" ? true : undefined,
       sort: selectedCategory === "mates" ? sort : "newest",
       attributes: attrFilters,
       limit: 60,
@@ -246,7 +244,7 @@ export default function CatalogExplorer({
           {selectedCategory === "termos" && (
             <div className="filter-fields-col">
               <div>
-                <label className="filter-label">Modelo (disponibles)</label>
+                <label className="filter-label">Modelo</label>
                 <select
                   value={attrFilters.modelo ?? ""}
                   onChange={(e) =>
@@ -254,7 +252,7 @@ export default function CatalogExplorer({
                   }
                   className="filter-select"
                 >
-                  <option value="">Todos los modelos disponibles</option>
+                  <option value="">Todos</option>
                   {availableTermoModels.map((mod) => (
                     <option key={mod} value={mod}>
                       {mod}
@@ -264,7 +262,7 @@ export default function CatalogExplorer({
               </div>
 
               <div>
-                <label className="filter-label">Color (disponibles)</label>
+                <label className="filter-label">Color</label>
                 <select
                   value={attrFilters.color ?? ""}
                   onChange={(e) =>
@@ -272,7 +270,7 @@ export default function CatalogExplorer({
                   }
                   className="filter-select"
                 >
-                  <option value="">Todos los colores disponibles</option>
+                  <option value="">Todos</option>
                   {availableTermoColors.map((color) => (
                     <option key={color} value={color}>
                       {color}

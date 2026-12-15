@@ -34,7 +34,15 @@ export default function AddToCartButton({
   };
 
   if (!isAvailable) {
-    return <span className="add-cart-unavailable">Sin stock</span>;
+    return (
+      <button
+        type="button"
+        disabled
+        className={compact ? "add-cart-unavailable" : "add-cart-unavailable-full"}
+      >
+        Sin stock
+      </button>
+    );
   }
 
   if (compact) {

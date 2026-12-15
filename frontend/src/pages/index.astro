@@ -8,10 +8,10 @@ let featuredProducts: Product[] = [];
 let apiOffline = false;
 
 try {
-  const prods = await fetchProducts({ featured: true, available: true, limit: 8 });
+  const prods = await fetchProducts({ featured: true, limit: 8 });
   featuredProducts = prods.products;
   if (featuredProducts.length === 0) {
-    const fallback = await fetchProducts({ available: true, limit: 8 });
+    const fallback = await fetchProducts({ limit: 8 });
     featuredProducts = fallback.products;
   }
 } catch {

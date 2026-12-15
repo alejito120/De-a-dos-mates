@@ -14,7 +14,7 @@ Plataforma web de catálogo, carrito con checkout por WhatsApp y panel de gesti�
   - Explora el catálogo con filtros específicos por tipo de producto:
     - **Mates:** Precio (orden Mín/Máx y Máx/Mín), Material (`Cuero`, `Cuero crudo`, `Madera`) y Modelo.
     - **Yerbas:** Intensidad (`Suave`, `Fuerte`) y Cantidad (`500g`, `1kg`).
-    - **Termos:** Solo disponibles, filtrables por Modelo y Color disponible.
+    - **Termos:** Filtrables por Modelo y Color (productos sin stock siguen visibles en catálogo con botón deshabilitado **Sin stock**).
     - **Bombillas:** Tipo (`Bombilla` o `Bombillón`).
   - Al agregar un producto al carrito **no** se abre el drawer automáticamente; el carrito solo se abre al hacer clic en **Carrito**.
   - Al presionar **Comprar**, solicita **Nombre y Apellido** (obligatorios), valida precios en `POST /api/checkout/whatsapp` y abre WhatsApp (`https://wa.me/5493413633233?text=...`) con el listado del carrito y total.
