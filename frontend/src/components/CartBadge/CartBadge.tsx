@@ -1,9 +1,17 @@
+import { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { cartCount, openCart } from "../../stores/cart";
 import "./CartBadge.css";
 
 export default function CartBadge() {
   const count = useStore(cartCount);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const visibleCount = mounted ? count : 0;
 
   return (
     <button
@@ -13,7 +21,7 @@ export default function CartBadge() {
       className="cart-badge-btn"
     >
       <span>Carrito</span>
-      {count > 0 && <span className="cart-badge-count">{count}</span>}
+      {visibleCount > 0 && <span className="cart-badge-count">{visibleCount}</span>}
     </button>
   );
 }

@@ -10,17 +10,64 @@ export interface CartItem {
   quantity: number;
 }
 
-const CART_STORAGE_KEY = "deadosmates_cart_v1";
+export const CART_STORAGE_KEY = "deadosmates_cart_v1";
+
+function sanitizeCartItems(raw: unknown): CartItem[] {
+  if (!Array.isArray(raw)) return [];
+  const valid: CartItem[] = [];
+
+  for (const entry of raw) {
+    if (!entry || typeof entry !== "object") continue;
+    const item = entry as Partial<CartItem>;
+    if (
+      typeof item.productId !== "number" ||
+      !Number.isFinite(item.productId) ||
+      item.productId <= 0 ||
+      typeof item.slug !== "string" ||
+      !item.slug ||
+      typeof item.name !== "string" ||
+      !item.name ||
+      typeof item.price !== "number" ||
+      !Number.isFinite(item.price) ||
+      item.price < 0 ||
+      typeof item.quantity !== "number" ||
+      !Number.isFinite(item.quantity) ||
+      item.quantity < 1
+    ) {
+      continue;
+    }
+
+    valid.push({
+      productId: item.productId,
+      slug: item.slug,
+      name: item.name,
+      categoryName: typeof item.categoryName === "string" ? item.categoryName : "Producto",
+      price: item.price,
+      imageUrl: typeof item.imageUrl === "string" ? item.imageUrl : null,
+      quantity: Math.max(1, Math.min(99, Math.floor(item.quantity))),
+    });
+  }
+
+  return valid;
+}
 
 function loadInitialCart(): CartItem[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return sanitizeCartItems(JSON.parse(raw));
   } catch {
     return [];
+  }
+}
+
+function saveCartToStorage(items: readonly CartItem[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota or private-mode errors
   }
 }
 
@@ -28,11 +75,20 @@ export const cartItems = atom<CartItem[]>(loadInitialCart());
 export const isCartOpen = atom<boolean>(false);
 
 if (typeof window !== "undefined") {
-  cartItems.subscribe((items) => {
+  cartItems.listen((items) => {
+    saveCartToStorage(items);
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== CART_STORAGE_KEY) return;
+    if (!event.newValue) {
+      cartItems.set([]);
+      return;
+    }
     try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      cartItems.set(sanitizeCartItems(JSON.parse(event.newValue)));
     } catch {
-      // Ignore storage quota errors
+      cartItems.set([]);
     }
   });
 }
