@@ -23,12 +23,10 @@ export default function ProductCard({ product }: Props) {
         ) : (
           <div className="product-card-placeholder">🧉</div>
         )}
-
-        {!product.isAvailable && <span className="badge-unavailable">Sin disponibilidad</span>}
       </a>
 
       <div className="product-card-body">
-        <div>
+        <div className="product-card-info">
           <a href={`/productos/${product.slug}`} className="product-card-title">
             {product.name}
           </a>

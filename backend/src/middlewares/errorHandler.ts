@@ -44,12 +44,13 @@ export function errorHandler(
   }
 
   if (err instanceof multer.MulterError) {
-    res.status(400).json({
-      error:
-        err.code === "LIMIT_FILE_SIZE"
-          ? "La imagen supera el tamaño máximo permitido (5 MB)"
-          : `Error al subir archivo: ${err.message}`,
-    });
+    let message = `Error al subir archivo: ${err.message}`;
+    if (err.code === "LIMIT_FILE_SIZE") {
+      message = "La imagen supera el tamaño máximo permitido (5 MB)";
+    } else if (err.code === "LIMIT_FILE_COUNT" || err.code === "LIMIT_UNEXPECTED_FILE") {
+      message = "Cada producto admite como máximo 3 fotos";
+    }
+    res.status(400).json({ error: message });
     return;
   }
 

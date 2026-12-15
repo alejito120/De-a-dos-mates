@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   adminCreateProduct,
   adminDeleteProduct,
@@ -20,6 +20,14 @@ interface Props {
   categories: Category[];
   onRefresh: () => Promise<void>;
 }
+
+interface PendingImage {
+  file: File;
+  previewUrl: string;
+}
+
+const MIN_PRODUCT_IMAGES = 1;
+const MAX_PRODUCT_IMAGES = 3;
 
 interface ProductFormState {
   id: number | null;
@@ -56,9 +64,26 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState<string>("");
   const [formState, setFormState] = useState<ProductFormState | null>(null);
-  const [pendingFiles, setPendingFiles] = useState<FileList | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<PendingImage[]>([]);
+  const [pendingPrimaryIndex, setPendingPrimaryIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const clearPendingFiles = (items: PendingImage[] = pendingFiles) => {
+    for (const item of items) {
+      URL.revokeObjectURL(item.previewUrl);
+    }
+    setPendingFiles([]);
+    setPendingPrimaryIndex(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      for (const item of pendingFiles) {
+        URL.revokeObjectURL(item.previewUrl);
+      }
+    };
+  }, [pendingFiles]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -81,7 +106,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
     const firstCat = categories[0];
     if (!firstCat) return;
     setError(null);
-    setPendingFiles(null);
+    clearPendingFiles();
     setFormState({
       id: null,
       categoryId: firstCat.id,
@@ -100,7 +125,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
   const openEditForm = (product: Product) => {
     const cat = categories.find((c) => c.id === product.categoryId);
     setError(null);
-    setPendingFiles(null);
+    clearPendingFiles();
     setFormState({
       id: product.id,
       categoryId: product.categoryId,
@@ -126,9 +151,71 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
     });
   };
 
+  const handleFilesSelected = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!formState) return;
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (picked.length === 0) return;
+
+    const currentTotal = formState.existingImages.length + pendingFiles.length;
+    const remainingSlots = MAX_PRODUCT_IMAGES - currentTotal;
+
+    if (remainingSlots <= 0) {
+      setError(`Cada producto puede tener como máximo ${MAX_PRODUCT_IMAGES} fotos.`);
+      return;
+    }
+
+    if (picked.length > remainingSlots) {
+      setError(
+        `Solo podés agregar ${remainingSlots} foto(s) más (máximo ${MAX_PRODUCT_IMAGES} por producto).`
+      );
+    } else {
+      setError(null);
+    }
+
+    const accepted = picked.slice(0, remainingSlots).map((file) => ({
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }));
+
+    const nextPending = [...pendingFiles, ...accepted];
+    setPendingFiles(nextPending);
+    if (formState.existingImages.length === 0 && pendingPrimaryIndex === null && nextPending.length > 0) {
+      setPendingPrimaryIndex(0);
+    }
+  };
+
+  const handleRemovePendingFile = (index: number) => {
+    const target = pendingFiles[index];
+    if (target) {
+      URL.revokeObjectURL(target.previewUrl);
+    }
+    const next = pendingFiles.filter((_, idx) => idx !== index);
+    setPendingFiles(next);
+
+    if (pendingPrimaryIndex === index) {
+      setPendingPrimaryIndex(
+        formState && formState.existingImages.length === 0 && next.length > 0 ? 0 : null
+      );
+    } else if (pendingPrimaryIndex !== null && pendingPrimaryIndex > index) {
+      setPendingPrimaryIndex(pendingPrimaryIndex - 1);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!formState) return;
+
+    const totalImages = formState.existingImages.length + pendingFiles.length;
+    if (totalImages < MIN_PRODUCT_IMAGES) {
+      setError(`Debés cargar al menos ${MIN_PRODUCT_IMAGES} foto para el producto.`);
+      return;
+    }
+    if (totalImages > MAX_PRODUCT_IMAGES) {
+      setError(`Cada producto puede tener como máximo ${MAX_PRODUCT_IMAGES} fotos.`);
+      return;
+    }
+
     setSaving(true);
     setError(null);
 
@@ -146,21 +233,34 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
       };
 
       let savedProduct: Product;
-      if (formState.id === null) {
-        const res = await adminCreateProduct(payload);
-        savedProduct = res.product;
-      } else {
+      if (formState.id !== null) {
         const res = await adminUpdateProduct(formState.id, payload);
         savedProduct = res.product;
-      }
-
-      if (pendingFiles && pendingFiles.length > 0) {
-        await adminUploadProductImages(savedProduct.id, pendingFiles);
+        if (pendingFiles.length > 0) {
+          await adminUploadProductImages(
+            savedProduct.id,
+            pendingFiles.map((p) => p.file),
+            pendingPrimaryIndex
+          );
+        }
+      } else {
+        const res = await adminCreateProduct(payload);
+        savedProduct = res.product;
+        try {
+          await adminUploadProductImages(
+            savedProduct.id,
+            pendingFiles.map((p) => p.file),
+            pendingPrimaryIndex ?? 0
+          );
+        } catch (uploadErr) {
+          await adminDeleteProduct(savedProduct.id).catch(() => {});
+          throw uploadErr;
+        }
       }
 
       await onRefresh();
+      clearPendingFiles();
       setFormState(null);
-      setPendingFiles(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo guardar el producto");
     } finally {
@@ -196,18 +296,50 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
       });
       await onRefresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Error actualizando disponibilidad");
+      alert(err instanceof Error ? err.message : "Error actualizando stock");
+    }
+  };
+
+  const handleToggleActive = async (product: Product) => {
+    try {
+      await adminUpdateProduct(product.id, {
+        categoryId: product.categoryId,
+        name: product.name,
+        sku: product.sku,
+        description: product.description,
+        price: product.price,
+        compareAtPrice: product.compareAtPrice,
+        attributes: product.attributes,
+        isAvailable: product.isAvailable,
+        isFeatured: product.isFeatured,
+        isActive: !product.isActive,
+      });
+      await onRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Error actualizando visibilidad");
     }
   };
 
   const handleRemoveImage = async (productId: number, imageId: number) => {
+    if (!formState || formState.existingImages.length <= MIN_PRODUCT_IMAGES) {
+      setError(
+        "El producto debe tener al menos una foto guardada. Subí y guardá otra antes de borrar esta."
+      );
+      return;
+    }
     try {
       await adminDeleteProductImage(productId, imageId);
-      setFormState((prev) =>
-        prev
-          ? { ...prev, existingImages: prev.existingImages.filter((i) => i.id !== imageId) }
-          : null
-      );
+      setFormState((prev) => {
+        if (!prev) return null;
+        const remaining = prev.existingImages.filter((i) => i.id !== imageId);
+        const hasPrimary = remaining.some((i) => i.isPrimary);
+        return {
+          ...prev,
+          existingImages: hasPrimary
+            ? remaining
+            : remaining.map((img, idx) => (idx === 0 ? { ...img, isPrimary: true } : img)),
+        };
+      });
       await onRefresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error eliminando imagen");
@@ -217,6 +349,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
   const handleSetPrimary = async (productId: number, imageId: number) => {
     try {
       await adminSetPrimaryImage(productId, imageId);
+      setPendingPrimaryIndex(null);
       setFormState((prev) =>
         prev
           ? {
@@ -230,7 +363,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
       );
       await onRefresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error marcando imagen principal");
+      setError(err instanceof Error ? err.message : "Error marcando foto de portada");
     }
   };
 
@@ -262,7 +395,10 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
             </h3>
             <button
               type="button"
-              onClick={() => setFormState(null)}
+              onClick={() => {
+                clearPendingFiles();
+                setFormState(null);
+              }}
               className="pm-form-cancel-top"
             >
               Cancelar
@@ -452,52 +588,108 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
 
           <div className="pm-images-section">
             <label className="admin-label">
-              Imágenes del producto (JPG, PNG, WebP · máx 5 MB)
+              Fotos del producto ({formState.existingImages.length + pendingFiles.length}/
+              {MAX_PRODUCT_IMAGES} · mínimo {MIN_PRODUCT_IMAGES}, máximo {MAX_PRODUCT_IMAGES} · JPG,
+              PNG, WebP · máx 5 MB)
             </label>
 
-            {formState.existingImages.length > 0 && (
+            {(formState.existingImages.length > 0 || pendingFiles.length > 0) && (
               <div className="pm-images-grid">
-                {formState.existingImages.map((img) => (
-                  <div key={img.id} className="pm-image-card">
-                    <img
-                      src={resolveAssetUrl(img.url)}
-                      alt={img.altText || formState.name}
-                      className="pm-image-preview"
-                    />
-                    <div className="pm-image-actions">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          formState.id !== null && handleSetPrimary(formState.id, img.id)
-                        }
-                        className={`pm-image-primary-btn ${
-                          img.isPrimary ? "pm-image-primary-active" : "pm-image-primary-idle"
-                        }`}
-                      >
-                        {img.isPrimary ? "Principal" : "Hacer ppal"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          formState.id !== null && handleRemoveImage(formState.id, img.id)
-                        }
-                        className="pm-image-delete-btn"
-                      >
-                        Borrar
-                      </button>
+                {formState.existingImages.map((img) => {
+                  const isCover = img.isPrimary && pendingPrimaryIndex === null;
+                  return (
+                    <div
+                      key={img.id}
+                      className={`pm-image-card ${isCover ? "pm-image-card-cover" : ""}`}
+                    >
+                      <img
+                        src={resolveAssetUrl(img.url)}
+                        alt={img.altText || formState.name}
+                        className="pm-image-preview"
+                      />
+                      <div className="pm-image-actions">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            formState.id !== null && handleSetPrimary(formState.id, img.id)
+                          }
+                          className={`pm-image-primary-btn ${
+                            isCover ? "pm-image-primary-active" : "pm-image-primary-idle"
+                          }`}
+                        >
+                          {isCover ? "★ Portada" : "Elegir portada"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={formState.existingImages.length <= MIN_PRODUCT_IMAGES}
+                          title={
+                            formState.existingImages.length <= MIN_PRODUCT_IMAGES
+                              ? "Subí y guardá otra foto antes de borrar la única imagen actual"
+                              : "Borrar imagen"
+                          }
+                          onClick={() =>
+                            formState.id !== null && handleRemoveImage(formState.id, img.id)
+                          }
+                          className="pm-image-delete-btn"
+                        >
+                          Borrar
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
+
+                {pendingFiles.map((item, idx) => {
+                  const isCover = pendingPrimaryIndex === idx;
+                  return (
+                    <div
+                      key={`${item.file.name}-${idx}`}
+                      className={`pm-image-card ${isCover ? "pm-image-card-cover" : ""}`}
+                    >
+                      <span className="pm-image-badge-pending">Nueva</span>
+                      <img
+                        src={item.previewUrl}
+                        alt={item.file.name}
+                        className="pm-image-preview"
+                      />
+                      <div className="pm-image-actions">
+                        <button
+                          type="button"
+                          onClick={() => setPendingPrimaryIndex(idx)}
+                          className={`pm-image-primary-btn ${
+                            isCover ? "pm-image-primary-active" : "pm-image-primary-idle"
+                          }`}
+                        >
+                          {isCover ? "★ Portada" : "Elegir portada"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemovePendingFile(idx)}
+                          className="pm-image-delete-btn"
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
 
-            <input
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => setPendingFiles(e.target.files)}
-              className="pm-file-input"
-            />
+            {formState.existingImages.length + pendingFiles.length < MAX_PRODUCT_IMAGES ? (
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFilesSelected}
+                className="pm-file-input"
+              />
+            ) : (
+              <p className="pm-images-hint">
+                Alcanzaste el máximo de {MAX_PRODUCT_IMAGES} fotos para este producto. Quitá o
+                borrá una si querés reemplazarla.
+              </p>
+            )}
           </div>
 
           <div className="pm-checks-row">
@@ -508,7 +700,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                 onChange={(e) => setFormState({ ...formState, isAvailable: e.target.checked })}
                 className="pm-checkbox"
               />
-              Disponible para la venta
+              En stock
             </label>
 
             <label className="pm-check-label">
@@ -532,10 +724,20 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
             </label>
           </div>
 
+          {!formState.isActive && (
+            <p className="pm-hidden-warning">
+              Atención: mientras "Visible en catálogo" esté desmarcado, este producto permanecerá
+              oculto en la tienda pública.
+            </p>
+          )}
+
           <div className="pm-form-footer">
             <button
               type="button"
-              onClick={() => setFormState(null)}
+              onClick={() => {
+                clearPendingFiles();
+                setFormState(null);
+              }}
               className="pm-btn-cancel"
             >
               Cancelar
@@ -622,15 +824,26 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                     {formatPriceArs(product.price)}
                   </td>
                   <td className="pm-td">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleAvailable(product)}
-                      className={
-                        product.isAvailable ? "pm-status-available" : "pm-status-paused"
-                      }
-                    >
-                      {product.isAvailable ? "Disponible" : "Pausado"}
-                    </button>
+                    <div className="pm-status-group">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleAvailable(product)}
+                        className={
+                          product.isAvailable ? "pm-status-available" : "pm-status-paused"
+                        }
+                      >
+                        {product.isAvailable ? "En stock" : "Sin stock"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleActive(product)}
+                        className={
+                          product.isActive ? "pm-visibility-visible" : "pm-visibility-hidden"
+                        }
+                      >
+                        {product.isActive ? "Visible" : "Oculto"}
+                      </button>
+                    </div>
                   </td>
                   <td className="pm-td-actions">
                     <button

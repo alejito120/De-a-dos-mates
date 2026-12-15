@@ -2,7 +2,11 @@
 
 @layer components {
   .catalog-explorer {
-    @apply space-y-6;
+    @apply flex flex-col gap-6;
+  }
+
+  .catalog-sidebar {
+    @apply w-full;
   }
 
   .catalog-filters-card {
@@ -13,12 +17,12 @@
     @apply mb-2 text-xs font-bold uppercase tracking-wide text-stone-500;
   }
 
-  .filter-pills-row {
-    @apply flex flex-wrap gap-2;
+  .filter-pills-col {
+    @apply flex flex-col gap-1.5;
   }
 
   .category-pill {
-    @apply rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer;
+    @apply w-full rounded-xl px-3.5 py-2 text-left text-sm font-semibold transition cursor-pointer;
   }
 
   .category-pill-active {
@@ -29,12 +33,8 @@
     @apply bg-stone-100 text-stone-700 hover:bg-stone-200;
   }
 
-  .filter-grid-3 {
-    @apply grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-3;
-  }
-
-  .filter-grid-2 {
-    @apply grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-2 lg:grid-cols-3;
+  .filter-fields-col {
+    @apply flex flex-col gap-3 border-t border-stone-100 pt-4;
   }
 
   .filter-label {
@@ -46,15 +46,23 @@
   }
 
   .filter-reset-row {
-    @apply flex justify-end;
+    @apply pt-1;
   }
 
   .filter-reset-btn {
-    @apply rounded-xl border border-stone-300 px-3.5 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer;
+    @apply w-full rounded-xl border border-stone-300 px-3.5 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer;
+  }
+
+  .catalog-results {
+    @apply min-w-0 flex-1 space-y-6 lg:min-h-[28rem];
   }
 
   .catalog-grid {
-    @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+    @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 transition-opacity duration-150;
+  }
+
+  .catalog-grid-loading {
+    @apply opacity-60 pointer-events-none;
   }
 
   .catalog-skeleton {
@@ -67,5 +75,39 @@
 
   .catalog-empty-subtitle {
     @apply mt-1 text-sm text-stone-500;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1799px) {
+    .catalog-explorer {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .catalog-filters-card {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  @media (min-width: 1800px) {
+    .catalog-explorer {
+      display: block;
+      position: relative;
+    }
+
+    .catalog-sidebar {
+      position: absolute;
+      top: 0;
+      right: calc(100% + 1.5rem);
+      width: 15.5rem;
+      height: 100%;
+    }
+
+    .catalog-filters-card {
+      position: sticky;
+      top: 6.5rem;
+    }
   }
 }

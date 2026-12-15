@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
@@ -182,12 +183,17 @@ export function createProductsRouter(db: PrismaClient): Router {
         return Boolean(existing);
       });
 
+      const sku =
+        data.sku && data.sku.trim() !== ""
+          ? data.sku.trim()
+          : `PROD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+
       const created = await db.product.create({
         data: {
           categoryId: data.categoryId,
           name: data.name,
           slug,
-          sku: data.sku || null,
+          sku,
           description: data.description || null,
           price: data.price,
           compareAtPrice: data.compareAtPrice,
@@ -250,7 +256,7 @@ export function createProductsRouter(db: PrismaClient): Router {
           categoryId: data.categoryId,
           name: data.name,
           slug,
-          sku: data.sku || null,
+          sku: data.sku !== undefined ? data.sku || null : existing.sku,
           description: data.description || null,
           price: data.price,
           compareAtPrice: data.compareAtPrice,
@@ -299,10 +305,18 @@ export function createProductsRouter(db: PrismaClient): Router {
   router.post(
     "/:id/images",
     requireAdmin,
-    uploadProductImages.array("images", 6),
+    uploadProductImages.array("images", 3),
     asyncHandler(async (req, res) => {
+      const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+      const cleanupUploadedFiles = () => {
+        for (const file of files) {
+          deleteUploadedFile(`/uploads/${file.filename}`);
+        }
+      };
+
       const id = Number(req.params.id);
       if (!Number.isInteger(id) || id <= 0) {
+        cleanupUploadedFiles();
         throw new HttpError(400, "ID de producto inválido");
       }
 
@@ -311,26 +325,52 @@ export function createProductsRouter(db: PrismaClient): Router {
         include: { images: { orderBy: { displayOrder: "asc" } } },
       });
       if (!product) {
+        cleanupUploadedFiles();
         throw new HttpError(404, "Producto no encontrado");
       }
 
-      const files = (req.files as Express.Multer.File[] | undefined) ?? [];
       if (files.length === 0) {
         throw new HttpError(400, "Seleccioná al menos una imagen para subir");
       }
 
-      const hasPrimary = product.images.some((img) => img.isPrimary);
+      if (product.images.length + files.length > 3) {
+        cleanupUploadedFiles();
+        throw new HttpError(400, "Cada producto puede tener como máximo 3 fotos");
+      }
+
+      const rawPrimaryIndex =
+        req.body && req.body.primaryIndex !== undefined && req.body.primaryIndex !== ""
+          ? Number(req.body.primaryIndex)
+          : null;
+      const validPrimaryIndex =
+        rawPrimaryIndex !== null &&
+        Number.isInteger(rawPrimaryIndex) &&
+        rawPrimaryIndex >= 0 &&
+        rawPrimaryIndex < files.length
+          ? rawPrimaryIndex
+          : null;
+
+      if (validPrimaryIndex !== null && product.images.length > 0) {
+        await db.productImage.updateMany({
+          where: { productId: id },
+          data: { isPrimary: false },
+        });
+      }
+
+      const hasPrimary = validPrimaryIndex !== null || product.images.some((img) => img.isPrimary);
       let nextOrder = product.images.length;
 
       const createdImages = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
+        const isPrimary =
+          validPrimaryIndex !== null ? i === validPrimaryIndex : !hasPrimary && i === 0;
         const created = await db.productImage.create({
           data: {
             productId: id,
             url: `/uploads/${file.filename}`,
             altText: product.name,
-            isPrimary: !hasPrimary && i === 0,
+            isPrimary,
             displayOrder: nextOrder++,
           },
         });
@@ -354,6 +394,11 @@ export function createProductsRouter(db: PrismaClient): Router {
       const image = await db.productImage.findUnique({ where: { id: imageId } });
       if (!image || image.productId !== productId) {
         throw new HttpError(404, "Imagen no encontrada");
+      }
+
+      const totalImages = await db.productImage.count({ where: { productId } });
+      if (totalImages <= 1) {
+        throw new HttpError(400, "El producto debe tener al menos una foto. Subí otra antes de eliminar esta.");
       }
 
       await db.productImage.delete({ where: { id: imageId } });

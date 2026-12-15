@@ -34,7 +34,7 @@ export default function AddToCartButton({
   };
 
   if (!isAvailable) {
-    return <span className="add-cart-unavailable">Sin disponibilidad</span>;
+    return <span className="add-cart-unavailable">Sin stock</span>;
   }
 
   if (compact) {

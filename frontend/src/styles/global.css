@@ -17,6 +17,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   background-color: #ffffff;
   color: #1f241f;
   font-family: "Podkova", Georgia, serif;

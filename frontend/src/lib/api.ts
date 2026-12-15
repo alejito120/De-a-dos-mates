@@ -276,10 +276,17 @@ export async function adminDeleteProduct(id: number) {
   });
 }
 
-export async function adminUploadProductImages(productId: number, files: FileList | File[]) {
+export async function adminUploadProductImages(
+  productId: number,
+  files: FileList | File[],
+  primaryIndex?: number | null
+) {
   const form = new FormData();
   for (const file of Array.from(files)) {
     form.append("images", file);
+  }
+  if (primaryIndex !== undefined && primaryIndex !== null) {
+    form.append("primaryIndex", String(primaryIndex));
   }
   return apiRequest<{ images: Product["images"] }>(`/api/products/${productId}/images`, {
     method: "POST",

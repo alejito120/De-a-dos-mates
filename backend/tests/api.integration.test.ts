@@ -49,9 +49,34 @@ function createMockPrisma() {
     },
     category: {
       findMany: vi.fn().mockResolvedValue([sampleCategory]),
+      findUnique: vi.fn().mockResolvedValue(sampleCategory),
     },
     product: {
       findMany: vi.fn().mockResolvedValue([sampleProduct]),
+      findUnique: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockImplementation(async ({ data }) => ({
+        id: 11,
+        ...data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        category: sampleCategory,
+        images: [],
+      })),
+    },
+    productImage: {
+      count: vi.fn().mockResolvedValue(1),
+      findUnique: vi.fn().mockResolvedValue({
+        id: 100,
+        productId: 10,
+        url: "/uploads/test.jpg",
+        altText: "Test",
+        isPrimary: true,
+        displayOrder: 0,
+      }),
+      create: vi.fn().mockImplementation(async ({ data }) => ({ id: 101, ...data })),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      update: vi.fn().mockImplementation(async ({ where, data }) => ({ id: where.id, productId: 10, ...data })),
+      delete: vi.fn().mockResolvedValue({ id: 100 }),
     },
   };
 
@@ -116,5 +141,161 @@ describe("API integration", () => {
     expect(res.body.whatsappUrl).toContain("https://wa.me/5493413633233?text=");
     expect(res.body.whatsappMessage).toContain("Nombre y Apellido: María López");
     expect(res.body.whatsappMessage).toContain("3x Yerba Baldo 1kg Despalada");
+  });
+
+  it("assigns auto-incremented product id and unique sku/slug on create without overwriting", async () => {
+    const mockDb = createMockPrisma();
+    let nextId = 11;
+    (mockDb.product.create as ReturnType<typeof vi.fn>).mockImplementation(async ({ data }) => ({
+      id: nextId++,
+      ...data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      category: {
+        id: 1,
+        name: "Yerbas",
+        slug: "yerbas",
+        attributeSchema: "[]",
+      },
+      images: [],
+    }));
+
+    const app = createApp(mockDb);
+    const token = signAdminToken({ userId: 1, email: "admin@deadosmates.com", role: "ADMIN" });
+
+    const first = await request(app)
+      .post("/api/products")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        id: 10,
+        categoryId: 1,
+        name: "Yerba Nueva",
+        price: 15000,
+        attributes: { marca: "Baldo", tipoPalo: "Despalada" },
+      });
+
+    const second = await request(app)
+      .post("/api/products")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        id: 10,
+        categoryId: 1,
+        name: "Yerba Nueva",
+        price: 18000,
+        attributes: { marca: "Baldo", tipoPalo: "Despalada" },
+      });
+
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(first.body.product.id).toBe(11);
+    expect(second.body.product.id).toBe(12);
+    expect(first.body.product.sku).toMatch(/^PROD-[A-F0-9]{8}$/);
+    expect(second.body.product.sku).not.toBe(first.body.product.sku);
+    const createMock = mockDb.product.create as ReturnType<typeof vi.fn>;
+    expect(createMock.mock.calls[0][0].data.id).toBeUndefined();
+    expect(createMock.mock.calls[1][0].data.id).toBeUndefined();
+  });
+
+  it("updates existing product via PUT and preserves sku when omitted", async () => {
+    const mockDb = createMockPrisma();
+    (mockDb.product.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: 10,
+      categoryId: 1,
+      name: "Yerba Baldo 1kg Despalada",
+      slug: "yerba-baldo-1kg-despalada",
+      sku: "YER-BAL-1KG",
+      description: "Yerba despalada",
+      price: 11200,
+      compareAtPrice: null,
+      attributes: JSON.stringify({ marca: "Baldo", tipoPalo: "Despalada" }),
+      isAvailable: true,
+      isFeatured: true,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    mockDb.product.update = vi.fn().mockImplementation(async ({ where, data }) => ({
+      id: where.id,
+      ...data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      category: {
+        id: 1,
+        name: "Yerbas",
+        slug: "yerbas",
+        attributeSchema: "[]",
+      },
+      images: [],
+    }));
+
+    const app = createApp(mockDb);
+    const token = signAdminToken({ userId: 1, email: "admin@deadosmates.com", role: "ADMIN" });
+
+    const res = await request(app)
+      .put("/api/products/10")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        categoryId: 1,
+        name: "Yerba Baldo Editada",
+        price: 12500,
+        attributes: { marca: "Baldo", tipoPalo: "Despalada" },
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.product.id).toBe(10);
+    expect(res.body.product.sku).toBe("YER-BAL-1KG");
+    expect(res.body.product.name).toBe("Yerba Baldo Editada");
+  });
+
+  it("blocks deleting the last remaining product image (min 1)", async () => {
+    const mockDb = createMockPrisma();
+    const app = createApp(mockDb);
+    const token = signAdminToken({ userId: 1, email: "admin@deadosmates.com", role: "ADMIN" });
+
+    const res = await request(app)
+      .delete("/api/products/10/images/100")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain("al menos una foto");
+  });
+
+  it("rejects exceeding 3 total images per product", async () => {
+    const mockDb = createMockPrisma();
+    (mockDb.product.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: 10,
+      name: "Mate",
+      images: [
+        { id: 1, isPrimary: true, displayOrder: 0 },
+        { id: 2, isPrimary: false, displayOrder: 1 },
+        { id: 3, isPrimary: false, displayOrder: 2 },
+      ],
+    });
+    const app = createApp(mockDb);
+    const token = signAdminToken({ userId: 1, email: "admin@deadosmates.com", role: "ADMIN" });
+
+    const res = await request(app)
+      .post("/api/products/10/images")
+      .set("Authorization", `Bearer ${token}`)
+      .attach("images", Buffer.from([0xff, 0xd8, 0xff]), {
+        filename: "extra.jpg",
+        contentType: "image/jpeg",
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain("máximo 3 fotos");
+  });
+
+  it("allows selecting which image is the cover photo (primary)", async () => {
+    const mockDb = createMockPrisma();
+    const app = createApp(mockDb);
+    const token = signAdminToken({ userId: 1, email: "admin@deadosmates.com", role: "ADMIN" });
+
+    const res = await request(app)
+      .patch("/api/products/10/images/100/primary")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.image.isPrimary).toBe(true);
   });
 });
