@@ -2,7 +2,7 @@
 
 @layer components {
   .site-header {
-    @apply sticky top-0 z-30 border-b border-stone-200/80 bg-white/95 backdrop-blur-md;
+    @apply sticky top-0 z-30 border-b border-stone-200/80 bg-white/95 shadow-sm backdrop-blur-md;
   }
 
   .site-header-inner {
@@ -84,5 +84,13 @@
 
   .site-footer-link {
     @apply hover:text-yerba-900;
+  }
+
+  .site-footer-bottom {
+    @apply border-t border-stone-200/80 px-4 py-4 sm:px-6;
+  }
+
+  .site-footer-copy {
+    @apply mx-auto max-w-7xl text-center text-xs text-stone-500;
   }
 }

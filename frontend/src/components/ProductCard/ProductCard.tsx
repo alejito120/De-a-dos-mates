@@ -1,5 +1,5 @@
 import type { Product } from "../../lib/api";
-import { formatAttributeValue, formatPriceArs, resolveAssetUrl } from "../../lib/api";
+import { formatPriceArs, resolveAssetUrl } from "../../lib/api";
 import AddToCartButton from "../AddToCartButton/AddToCartButton";
 import "./ProductCard.css";
 
@@ -9,8 +9,6 @@ interface Props {
 
 export default function ProductCard({ product }: Props) {
   const primaryImage = product.images.find((i) => i.isPrimary) ?? product.images[0];
-  const schema = product.category?.attributeSchema ?? [];
-  const highlights = schema.slice(0, 2);
 
   return (
     <article className="product-card">
@@ -26,13 +24,6 @@ export default function ProductCard({ product }: Props) {
           <div className="product-card-placeholder">🧉</div>
         )}
 
-        <div className="product-card-badges">
-          {product.category && (
-            <span className="badge-category">{product.category.name}</span>
-          )}
-          {product.isFeatured && <span className="badge-featured">Destacado</span>}
-        </div>
-
         {!product.isAvailable && <span className="badge-unavailable">Sin disponibilidad</span>}
       </a>
 
@@ -42,14 +33,8 @@ export default function ProductCard({ product }: Props) {
             {product.name}
           </a>
 
-          {highlights.length > 0 && (
-            <div className="product-card-attrs">
-              {highlights.map((field) => (
-                <span key={field.key} className="product-card-attr-chip">
-                  {field.label}: {formatAttributeValue(field, product.attributes[field.key])}
-                </span>
-              ))}
-            </div>
+          {product.description && (
+            <p className="product-card-desc">{product.description}</p>
           )}
         </div>
 
