@@ -2,11 +2,11 @@
 
 @layer components {
   .product-card {
-    @apply min-w-0 flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md;
+    @apply min-w-0 flex flex-col overflow-hidden rounded-2xl border border-outline-variant/60 bg-crema shadow-xs transition hover:-translate-y-0.5 hover:shadow-md;
   }
 
   .product-card-media {
-    @apply relative block aspect-square overflow-hidden bg-stone-100;
+    @apply relative block aspect-square overflow-hidden bg-surface-low;
   }
 
   .product-card-img {
@@ -30,12 +30,12 @@
   }
 
   .product-card-title {
-    @apply line-clamp-2 text-lg sm:text-xl font-extrabold leading-snug text-stone-900 hover:text-yerba-700;
+    @apply line-clamp-2 text-lg sm:text-xl font-extrabold leading-snug text-ink hover:text-yerba-700;
     overflow-wrap: anywhere;
   }
 
   .product-card-desc {
-    @apply mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-600;
+    @apply mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-muted;
     overflow-wrap: anywhere;
   }
 

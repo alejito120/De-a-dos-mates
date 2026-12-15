@@ -1,16 +1,31 @@
 @import "tailwindcss";
 
 @theme {
+  --color-yerba-950: #002209;
   --color-yerba-900: #16381c;
   --color-yerba-800: #1d4724;
-  --color-yerba-700: #2a5d33;
-  --color-yerba-600: #3a7344;
+  --color-yerba-700: #2c4e30;
+  --color-yerba-600: #436746;
+  --color-yerba-400: #7da27e;
+  --color-yerba-200: #a9d1a9;
+  --color-yerba-fixed: #c5edc4;
   --color-yerba-100: #e7efe9;
   --color-yerba-50: #f3f7f4;
-  --color-cuero-600: #7a450b;
-  --color-cuero-500: #8f5312;
-  --color-cuero-100: #f5ebd9;
+
+  --color-cuero-700: #5e402c;
+  --color-cuero-600: #785742;
+  --color-cuero-500: #795842;
+  --color-cuero-100: #ffdcc7;
+
   --color-crema: #ffffff;
+  --color-surface: #f9f9f9;
+  --color-surface-low: #f3f3f4;
+  --color-surface-high: #e8e8e8;
+  --color-ink: #1a1c1c;
+  --color-ink-muted: #424841;
+  --color-outline: #727970;
+  --color-outline-variant: #c2c8be;
+
   --font-sans: "Podkova", Georgia, serif;
   --font-display: "Podkova", Georgia, serif;
 }
@@ -19,13 +34,13 @@ html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
   background-color: #ffffff;
-  color: #1f241f;
+  color: #1a1c1c;
   font-family: "Podkova", Georgia, serif;
 }
 
 @layer components {
   .site-body {
-    @apply min-h-screen flex flex-col bg-white font-sans text-stone-900 antialiased;
+    @apply min-h-screen flex flex-col bg-crema font-sans text-ink antialiased selection:bg-yerba-fixed selection:text-yerba-950;
   }
 
   .site-main {
@@ -37,11 +52,11 @@ html {
   }
 
   .section-subtitle {
-    @apply mt-1 text-sm text-stone-600;
+    @apply mt-1 text-sm text-ink-muted;
   }
 
   .btn-yerba-pill {
-    @apply inline-flex shrink-0 items-center justify-center rounded-full bg-yerba-800 px-6 py-3 text-sm font-bold text-white transition hover:bg-yerba-700;
+    @apply inline-flex shrink-0 items-center justify-center rounded-full bg-yerba-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-yerba-950;
   }
 
   .alert-warning {
@@ -49,14 +64,14 @@ html {
   }
 
   .alert-error {
-    @apply rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700;
+    @apply rounded-xl border border-[#ffdad6] bg-[#ffdad6]/60 p-4 text-sm text-[#93000a];
   }
 
   .empty-box {
-    @apply rounded-2xl border border-stone-200 bg-white p-10 text-center;
+    @apply rounded-2xl border border-outline-variant/60 bg-white p-10 text-center;
   }
 
   .empty-box-soft {
-    @apply mt-6 rounded-2xl border border-stone-200 bg-stone-50 p-8 text-center text-sm text-stone-500;
+    @apply mt-6 rounded-2xl border border-outline-variant/60 bg-surface p-8 text-center text-sm text-ink-muted;
   }
 }

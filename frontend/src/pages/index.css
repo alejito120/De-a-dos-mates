@@ -2,23 +2,24 @@
 
 @layer components {
   .hero-section {
-    @apply relative overflow-hidden bg-yerba-900 text-white;
+    @apply relative flex min-h-[460px] md:min-h-[calc(76svh-5.75rem)] items-center overflow-hidden bg-yerba-900 text-white;
+    box-shadow: 0 18px 20px -2px rgba(0, 0, 0, 0.25);
   }
 
   .hero-inner {
-    @apply mx-auto flex max-w-7xl flex-col items-center justify-between gap-12 px-6 py-16 sm:px-10 lg:flex-row lg:gap-16 lg:px-12 lg:py-24;
+    @apply mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-8 px-6 py-10 sm:px-10 lg:flex-row lg:gap-10 lg:px-12 lg:py-12 xl:gap-12;
   }
 
   .hero-content {
-    @apply max-w-xl space-y-7;
+    @apply flex-1 min-w-0 max-w-3xl space-y-6;
   }
 
   .hero-title {
-    @apply font-display text-4xl font-semibold leading-tight sm:text-5xl lg:text-[54px];
+    @apply font-display text-[1.75rem] font-bold leading-[1.1] tracking-tight whitespace-nowrap sm:text-5xl lg:text-[44px] xl:text-[56px];
   }
 
   .hero-subtitle {
-    @apply text-lg leading-relaxed text-white/90 sm:text-xl;
+    @apply max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl;
   }
 
   .hero-actions {
@@ -30,15 +31,15 @@
   }
 
   .hero-logo-img {
-    @apply w-80 sm:w-96 lg:w-[460px] h-auto object-contain lg:-my-8;
+    @apply w-64 sm:w-80 lg:w-[360px] xl:w-[460px] h-auto object-contain lg:-my-6;
   }
 
   .btn-cuero {
-    @apply rounded-full bg-cuero-600 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-cuero-500;
+    @apply rounded-full bg-cuero-600 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-cuero-700 sm:text-lg;
   }
 
   .btn-hero-outline {
-    @apply rounded-full border border-white/80 px-8 py-3.5 text-base font-semibold text-white transition hover:bg-white/10;
+    @apply rounded-full border border-white/80 px-8 py-3.5 text-base font-semibold text-white transition hover:bg-white/10 sm:text-lg;
   }
 
   .page-container {
@@ -66,7 +67,7 @@
   }
 
   .how-to-box {
-    @apply rounded-3xl border border-stone-200 bg-stone-50 p-8 shadow-xs sm:p-10;
+    @apply rounded-3xl border border-outline-variant/50 bg-surface p-8 shadow-xs sm:p-10;
   }
 
   .how-to-grid {
@@ -74,7 +75,7 @@
   }
 
   .how-to-step {
-    @apply rounded-2xl bg-white p-5 border border-stone-200/70;
+    @apply rounded-2xl bg-crema p-5 border border-outline-variant/40;
   }
 
   .how-to-num {
@@ -82,10 +83,10 @@
   }
 
   .how-to-title {
-    @apply mt-2 font-bold text-stone-900;
+    @apply mt-2 font-bold text-ink;
   }
 
   .how-to-text {
-    @apply mt-1 text-sm text-stone-600;
+    @apply mt-1 text-sm text-ink-muted;
   }
 }

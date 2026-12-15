@@ -2,15 +2,15 @@
 
 @layer components {
   .add-cart-unavailable {
-    @apply w-full rounded-xl bg-stone-200 px-4 py-2.5 text-center text-sm font-semibold text-stone-500 cursor-not-allowed;
+    @apply w-full rounded-xl bg-surface-high px-4 py-2.5 text-center text-sm font-semibold text-outline cursor-not-allowed;
   }
 
   .add-cart-unavailable-full {
-    @apply w-full rounded-xl bg-stone-200 px-6 py-3.5 text-center text-base font-bold text-stone-500 cursor-not-allowed;
+    @apply w-full rounded-xl bg-surface-high px-6 py-3.5 text-center text-base font-bold text-outline cursor-not-allowed;
   }
 
   .add-cart-btn-compact {
-    @apply w-full rounded-xl bg-yerba-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-yerba-700 cursor-pointer;
+    @apply w-full rounded-xl bg-yerba-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-yerba-950 cursor-pointer;
   }
 
   .add-cart-row {
@@ -30,6 +30,6 @@
   }
 
   .add-cart-btn-full {
-    @apply flex-1 rounded-xl bg-yerba-800 px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-yerba-700 cursor-pointer;
+    @apply flex-1 rounded-xl bg-yerba-900 px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-yerba-950 cursor-pointer;
   }
 }
