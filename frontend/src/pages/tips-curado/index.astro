@@ -1,40 +1,35 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
+import "./tips-curado.css";
 ---
 
 <BaseLayout
   title="Curado | De a dos mates"
   description="Guía paso a paso para curar correctamente tu mate de calabaza o madera y cuidarlo todos los días."
 >
-  <section class="mx-auto max-w-5xl px-4 pt-10 sm:px-6 space-y-10">
-    <div class="rounded-3xl bg-yerba-900 p-8 text-white sm:p-12">
-      <span class="inline-block rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-cuero-100">
-        Guía práctica
-      </span>
-      <h1 class="mt-4 font-display text-3xl font-bold sm:text-4xl">
-        Tips para el correcto curado del mate
-      </h1>
-      <p class="mt-3 max-w-2xl text-base leading-relaxed text-yerba-100/90">
+  <section class="curado-container">
+    <div class="curado-banner">
+      <span class="curado-banner-pill">Guía práctica</span>
+      <h1 class="curado-banner-title">Tips para el correcto curado del mate</h1>
+      <p class="curado-banner-text">
         Curar bien tu mate sella los poros naturales de la calabaza o la madera, evita que se raje y
         saca el sabor amargo inicial para disfrutar cada cebada desde el primer día.
       </p>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2">
-      <article class="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs space-y-4">
-        <div class="flex items-center gap-3">
-          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cuero-100 text-xl">
-            🧉
-          </span>
+    <div class="curado-cards-grid">
+      <article class="curado-card">
+        <div class="curado-card-header">
+          <span class="curado-card-icon">🧉</span>
           <div>
-            <h2 class="font-display text-xl font-bold text-yerba-900">
+            <h2 class="curado-card-title">
               Mates de calabaza (cuero y cuero crudo)
             </h2>
-            <p class="text-xs text-stone-500">Imperial, Camionero, Torpedo</p>
+            <p class="curado-card-subtitle">Imperial, Camionero, Torpedo</p>
           </div>
         </div>
 
-        <ol class="space-y-3 text-sm text-stone-700 list-decimal pl-5">
+        <ol class="curado-steps">
           <li>
             <strong>Limpialo antes de empezar:</strong> enjuagá el interior con agua tibia (nunca
             hirviendo) para quitar polvo o restos sueltos.
@@ -59,20 +54,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </ol>
       </article>
 
-      <article class="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs space-y-4">
-        <div class="flex items-center gap-3">
-          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cuero-100 text-xl">
-            🪵
-          </span>
+      <article class="curado-card">
+        <div class="curado-card-header">
+          <span class="curado-card-icon">🪵</span>
           <div>
-            <h2 class="font-display text-xl font-bold text-yerba-900">
+            <h2 class="curado-card-title">
               Mates de madera (Algarrobo y similares)
             </h2>
-            <p class="text-xs text-stone-500">Sellado previo para evitar rajaduras</p>
+            <p class="curado-card-subtitle">Sellado previo para evitar rajaduras</p>
           </div>
         </div>
 
-        <ol class="space-y-3 text-sm text-stone-700 list-decimal pl-5">
+        <ol class="curado-steps">
           <li>
             <strong>Untá materia grasa antes del agua:</strong> con el mate seco, pasá una capa
             fina de manteca o aceite neutro por todo el interior de la madera y dejalo absorber
@@ -97,24 +90,24 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </article>
     </div>
 
-    <div class="rounded-2xl border border-yerba-100 bg-yerba-50 p-6 sm:p-8 space-y-4">
-      <h2 class="font-display text-xl font-bold text-yerba-900">
+    <div class="curado-tips-box">
+      <h2 class="curado-tips-title">
         Cuidados diarios para que tu mate dure años
       </h2>
-      <ul class="grid gap-3 text-sm text-stone-700 sm:grid-cols-2">
-        <li class="rounded-xl bg-white p-4 border border-stone-200/80">
+      <ul class="curado-tips-grid">
+        <li class="curado-tip-item">
           <strong>No lo dejes con yerba húmeda de un día para otro:</strong> apenas terminás la
           mateada, vacialo y enjuagalo para evitar humedad prolongada y hongos.
         </li>
-        <li class="rounded-xl bg-white p-4 border border-stone-200/80">
+        <li class="curado-tip-item">
           <strong>Secalo siempre boca arriba:</strong> si lo dejás boca abajo sobre una servilleta,
           el vapor queda encerrado adentro y no termina de secar.
         </li>
-        <li class="rounded-xl bg-white p-4 border border-stone-200/80">
+        <li class="curado-tip-item">
           <strong>Cuidá el cuero y la virola:</strong> no sumerjas el mate bajo la canilla ni uses
           detergente; limpiá solo el interior con un chorrito de agua.
         </li>
-        <li class="rounded-xl bg-white p-4 border border-stone-200/80">
+        <li class="curado-tip-item">
           <strong>¿Qué hago si aparece moho blanco?</strong> Lavá el interior con agua caliente (sin
           hervir), dejá secar al sol suave unas horas y hacé un curado corto de 12 horas.
         </li>

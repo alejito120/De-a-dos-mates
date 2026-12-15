@@ -1,0 +1,139 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout/BaseLayout.astro";
+import AddToCartButton from "../../../components/AddToCartButton/AddToCartButton";
+import {
+  fetchProductBySlug,
+  formatAttributeValue,
+  formatPriceArs,
+  resolveAssetUrl,
+  type Product,
+} from "../../../lib/api";
+import "./[slug].css";
+
+const { slug } = Astro.params;
+let product: Product | null = null;
+try {
+  product = slug ? await fetchProductBySlug(slug) : null;
+} catch {
+  product = null;
+}
+
+if (!product) {
+  Astro.response.status = 404;
+}
+
+const primaryImage = product?.images.find((i) => i.isPrimary) ?? product?.images[0] ?? null;
+const schema = product?.category?.attributeSchema ?? [];
+---
+
+<BaseLayout
+  title={product ? `${product.name} | De a dos mates` : "Producto no encontrado | De a dos mates"}
+>
+  <div class="product-detail-container">
+    <a href="/catalogo" class="back-link">← Volver al catálogo</a>
+
+    {!product ? (
+      <div class="product-not-found">
+        <h1 class="product-not-found-title">Producto no encontrado</h1>
+        <p class="product-not-found-text">
+          Es posible que este producto haya sido eliminado o no esté activo actualmente.
+        </p>
+        <a href="/catalogo" class="product-not-found-cta">Ir al catálogo</a>
+      </div>
+    ) : (
+      <div class="product-detail-grid">
+        <div class="product-gallery-col">
+          <div class="product-main-image-box">
+            {primaryImage ? (
+              <img
+                id="main-product-image"
+                src={resolveAssetUrl(primaryImage.url)}
+                alt={primaryImage.altText || product.name}
+                class="product-main-image"
+              />
+            ) : (
+              <div class="product-main-placeholder">🧉</div>
+            )}
+          </div>
+
+          {product.images.length > 1 && (
+            <div class="product-thumbs-grid">
+              {product.images.map((img) => (
+                <button
+                  type="button"
+                  data-thumb-url={resolveAssetUrl(img.url)}
+                  class="product-thumb-btn"
+                  onclick="document.getElementById('main-product-image').src = this.dataset.thumbUrl"
+                >
+                  <img
+                    src={resolveAssetUrl(img.url)}
+                    alt={img.altText || product.name}
+                    class="product-main-image"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div class="product-info-col">
+          <div>
+            <div class="product-meta-row">
+              {product.category && (
+                <a
+                  href={`/catalogo?categoria=${product.category.slug}`}
+                  class="product-cat-badge"
+                >
+                  {product.category.name}
+                </a>
+              )}
+              <span class={product.isAvailable ? "status-pill-ok" : "status-pill-off"}>
+                {product.isAvailable ? "Disponible" : "Sin disponibilidad"}
+              </span>
+            </div>
+
+            <h1 class="product-detail-title">{product.name}</h1>
+          </div>
+
+          <div class="product-detail-price-row">
+            <span class="product-detail-price">{formatPriceArs(product.price)}</span>
+            {product.compareAtPrice && product.compareAtPrice > product.price && (
+              <span class="product-detail-compare">{formatPriceArs(product.compareAtPrice)}</span>
+            )}
+          </div>
+
+          {product.description && <p class="product-detail-desc">{product.description}</p>}
+
+          {schema.length > 0 && (
+            <div class="product-specs-card">
+              <h2 class="product-specs-title">Características</h2>
+              <dl class="product-specs-list">
+                {schema.map((field) => (
+                  <div class="product-specs-row">
+                    <dt class="product-specs-label">{field.label}</dt>
+                    <dd class="product-specs-value">
+                      {formatAttributeValue(field, product.attributes[field.key])}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          <div class="product-detail-cta">
+            <AddToCartButton
+              client:load
+              productId={product.id}
+              slug={product.slug}
+              name={product.name}
+              categoryName={product.category?.name ?? "Producto"}
+              price={product.price}
+              imageUrl={primaryImage?.url ?? null}
+              isAvailable={product.isAvailable}
+            />
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</BaseLayout>

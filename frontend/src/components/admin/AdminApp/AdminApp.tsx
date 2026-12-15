@@ -8,9 +8,10 @@ import {
   setAdminToken,
   type Category,
   type Product,
-} from "../../lib/api";
-import ProductsManager from "./ProductsManager";
-import SettingsManager from "./SettingsManager";
+} from "../../../lib/api";
+import ProductsManager from "../ProductsManager/ProductsManager";
+import SettingsManager from "../SettingsManager/SettingsManager";
+import "./AdminApp.css";
 
 type AdminTab = "products" | "settings";
 
@@ -85,7 +86,7 @@ export default function AdminApp() {
 
   if (checkingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-crema text-sm text-stone-600">
+      <div className="admin-login-loading">
         Verificando sesión...
       </div>
     );
@@ -93,66 +94,52 @@ export default function AdminApp() {
 
   if (!adminUser) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-crema px-4">
-        <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-8 shadow-md space-y-6">
-          <div className="text-center">
-            <img
-              src="/logo.png"
-              alt="De a dos mates"
-              className="mx-auto h-20 w-auto object-contain"
-            />
-            <h1 className="mt-3 font-display text-2xl font-bold text-yerba-900">
-              Gestión · De a dos mates
-            </h1>
-            <p className="mt-1 text-sm text-stone-500">
+      <div className="admin-login-screen">
+        <div className="admin-login-card">
+          <div className="admin-login-header">
+            <img src="/logo.png" alt="De a dos mates" className="admin-login-logo" />
+            <h1 className="admin-login-title">Gestión · De a dos mates</h1>
+            <p className="admin-login-subtitle">
               Ingresá con tu usuario administrador para gestionar los productos de la tienda.
             </p>
           </div>
 
-          {loginError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              {loginError}
-            </div>
-          )}
+          {loginError && <div className="alert-error">{loginError}</div>}
 
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} className="admin-login-form">
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-                Email
-              </label>
+              <label className="admin-label">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                className="admin-login-input"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-                Contraseña
-              </label>
+              <label className="admin-label">Contraseña</label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+                className="admin-login-input"
               />
             </div>
 
             <button
               type="submit"
               disabled={loggingIn}
-              className="w-full rounded-xl bg-yerba-800 px-4 py-3 text-sm font-bold text-white hover:bg-yerba-700 disabled:opacity-60 cursor-pointer"
+              className="admin-login-submit"
             >
               {loggingIn ? "Ingresando..." : "Ingresar al panel"}
             </button>
           </form>
 
-          <div className="text-center">
-            <a href="/" className="text-xs font-semibold text-yerba-800 hover:underline">
+          <div className="admin-login-footer">
+            <a href="/" className="admin-login-back">
               ← Volver a la tienda
             </a>
           </div>
@@ -167,50 +154,39 @@ export default function AdminApp() {
   ];
 
   return (
-    <div className="min-h-screen bg-crema">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <img
-              src="/logo.png"
-              alt="De a dos mates"
-              className="h-12 w-auto object-contain"
-            />
+    <div className="admin-shell">
+      <header className="admin-header">
+        <div className="admin-header-inner">
+          <div className="admin-header-brand">
+            <img src="/logo.png" alt="De a dos mates" className="admin-header-logo" />
             <div>
-              <h1 className="font-display text-lg font-bold text-yerba-900">
-                Panel de Gestión · De a dos mates
-              </h1>
-              <p className="text-xs text-stone-500">Sesión: {adminUser.email}</p>
+              <h1 className="admin-header-title">Panel de Gestión · De a dos mates</h1>
+              <p className="admin-header-session">Sesión: {adminUser.email}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <a
-              href="/"
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100"
-            >
+          <div className="admin-header-actions">
+            <a href="/" className="admin-header-store-btn">
               Ver tienda
             </a>
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800 cursor-pointer"
+              className="admin-header-logout-btn"
             >
               Cerrar sesión
             </button>
           </div>
         </div>
 
-        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
+        <nav className="admin-tabs-nav">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`border-b-2 px-4 py-3 text-sm font-bold whitespace-nowrap transition cursor-pointer ${
-                activeTab === tab.id
-                  ? "border-yerba-800 text-yerba-900"
-                  : "border-transparent text-stone-500 hover:text-stone-800"
+              className={`admin-tab ${
+                activeTab === tab.id ? "admin-tab-active" : "admin-tab-idle"
               }`}
             >
               {tab.label}
@@ -219,7 +195,7 @@ export default function AdminApp() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="admin-main">
         {activeTab === "products" && (
           <ProductsManager
             products={products}

@@ -1,0 +1,88 @@
+@reference "../../styles/global.css";
+
+@layer components {
+  .site-header {
+    @apply sticky top-0 z-30 border-b border-stone-200/80 bg-white/95 backdrop-blur-md;
+  }
+
+  .site-header-inner {
+    @apply mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6;
+  }
+
+  .site-logo-link {
+    @apply flex items-center shrink-0;
+  }
+
+  .site-logo-img {
+    @apply h-14 w-auto sm:h-16 object-contain;
+  }
+
+  .site-nav-desktop {
+    @apply hidden items-center gap-12 text-base sm:text-[17px] font-medium text-stone-800 md:flex;
+  }
+
+  .site-nav-mobile {
+    @apply flex items-center justify-around border-t border-stone-100 px-3 py-2.5 text-sm font-medium text-stone-700 md:hidden;
+  }
+
+  .site-header-actions {
+    @apply flex items-center gap-4 shrink-0;
+  }
+
+  .site-admin-link {
+    @apply hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 sm:inline-block;
+  }
+
+  .nav-link-underline {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 4px;
+    transition: color 0.2s ease;
+  }
+
+  .nav-link-underline:hover {
+    color: var(--color-yerba-900);
+  }
+
+  .nav-link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: #16381c;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.28s ease-out;
+  }
+
+  .nav-link-underline:hover::after,
+  .nav-link-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .site-footer {
+    @apply mt-16 border-t border-stone-200 bg-stone-50;
+  }
+
+  .site-footer-inner {
+    @apply mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6;
+  }
+
+  .site-footer-brand {
+    @apply font-display text-lg font-bold text-yerba-900;
+  }
+
+  .site-footer-desc {
+    @apply mt-1 text-sm text-stone-500;
+  }
+
+  .site-footer-links {
+    @apply flex flex-wrap items-center gap-4 text-sm font-medium text-stone-600;
+  }
+
+  .site-footer-link {
+    @apply hover:text-yerba-900;
+  }
+}

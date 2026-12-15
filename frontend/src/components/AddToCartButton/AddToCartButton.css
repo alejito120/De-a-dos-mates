@@ -1,0 +1,31 @@
+@reference "../../styles/global.css";
+
+@layer components {
+  .add-cart-unavailable {
+    @apply inline-flex w-full items-center justify-center rounded-xl bg-stone-200 px-4 py-2.5 text-sm font-semibold text-stone-500;
+  }
+
+  .add-cart-btn-compact {
+    @apply w-full rounded-xl bg-yerba-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-yerba-700 cursor-pointer;
+  }
+
+  .add-cart-row {
+    @apply flex flex-col gap-3 sm:flex-row sm:items-center;
+  }
+
+  .add-cart-qty-box {
+    @apply inline-flex items-center justify-between rounded-xl border border-stone-300 bg-white px-2 py-1;
+  }
+
+  .add-cart-qty-btn {
+    @apply px-3 py-1.5 text-lg font-bold text-stone-700 hover:text-yerba-800 cursor-pointer;
+  }
+
+  .add-cart-qty-val {
+    @apply min-w-10 text-center text-base font-bold;
+  }
+
+  .add-cart-btn-full {
+    @apply flex-1 rounded-xl bg-yerba-800 px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-yerba-700 cursor-pointer;
+  }
+}

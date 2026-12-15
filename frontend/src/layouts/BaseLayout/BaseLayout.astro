@@ -1,0 +1,99 @@
+---
+import "../../styles/global.css";
+import "./BaseLayout.css";
+import CartBadge from "../../components/CartBadge/CartBadge";
+import CartDrawer from "../../components/CartDrawer/CartDrawer";
+import WhatsAppFloat from "../../components/WhatsAppFloat/WhatsAppFloat";
+import { fetchPublicSettings } from "../../lib/api";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "De a dos mates | Mates, Yerbas, Termos y Bombillas",
+  description = "Tienda online de De a dos mates. Armá tu carrito y realizá tu pedido directo por WhatsApp.",
+} = Astro.props;
+
+let settings = { whatsappSalesPhone: "5493413633233", storeName: "De a dos mates" };
+
+try {
+  settings = await fetchPublicSettings();
+} catch {
+  // Fallback when backend is offline
+}
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="site-body">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="/" class="site-logo-link" aria-label={settings.storeName}>
+          <img src="/logo.png" alt={settings.storeName} class="site-logo-img" />
+        </a>
+
+        <nav class="site-nav-desktop">
+          <a href="/" class="nav-link-underline">Inicio</a>
+          <a href="/catalogo" class="nav-link-underline">Catálogo</a>
+          <a href="/nosotros" class="nav-link-underline">Nosotros</a>
+          <a href="/tips-curado" class="nav-link-underline">Curado</a>
+        </nav>
+
+        <div class="site-header-actions">
+          <a href="/admin" class="site-admin-link">Gestión</a>
+          <CartBadge client:load />
+        </div>
+      </div>
+
+      <nav class="site-nav-mobile">
+        <a href="/" class="nav-link-underline">Inicio</a>
+        <a href="/catalogo" class="nav-link-underline">Catálogo</a>
+        <a href="/nosotros" class="nav-link-underline">Nosotros</a>
+        <a href="/tips-curado" class="nav-link-underline">Curado</a>
+      </nav>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div>
+          <p class="site-footer-brand">{settings.storeName}</p>
+          <p class="site-footer-desc">
+            Mates, bombillas, termos y yerbas seleccionadas. Pedidos directos por WhatsApp.
+          </p>
+        </div>
+        <div class="site-footer-links">
+          <a href="/catalogo" class="site-footer-link">Catálogo</a>
+          <a href="/nosotros" class="site-footer-link">Nosotros</a>
+          <a href="/tips-curado" class="site-footer-link">Curado</a>
+          <a href="/admin" class="site-footer-link">Panel de gestión</a>
+        </div>
+      </div>
+    </footer>
+
+    <CartDrawer client:load />
+    <WhatsAppFloat
+      client:load
+      phone={settings.whatsappSalesPhone}
+      storeName={settings.storeName}
+    />
+  </body>
+</html>

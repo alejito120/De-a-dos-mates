@@ -1,0 +1,15 @@
+@reference "../../styles/global.css";
+
+@layer components {
+  .catalog-container {
+    @apply mx-auto max-w-7xl px-4 pt-8 sm:px-6;
+  }
+
+  .catalog-header {
+    @apply mb-6;
+  }
+
+  .catalog-title {
+    @apply font-display text-3xl font-bold text-yerba-900 sm:text-4xl;
+  }
+}

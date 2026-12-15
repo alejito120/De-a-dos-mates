@@ -1,0 +1,195 @@
+@reference "../../styles/global.css";
+
+@layer components {
+  .cart-overlay-wrap {
+    @apply fixed inset-0 z-50 flex justify-end;
+  }
+
+  .cart-backdrop {
+    @apply fixed inset-0 bg-black/45 backdrop-blur-xs;
+  }
+
+  .cart-drawer {
+    @apply relative z-10 flex h-full w-full max-w-md flex-col bg-crema shadow-2xl;
+  }
+
+  .cart-drawer-header {
+    @apply flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4;
+  }
+
+  .cart-drawer-title {
+    @apply text-lg font-bold text-yerba-900;
+  }
+
+  .cart-drawer-subtitle {
+    @apply text-xs text-stone-500;
+  }
+
+  .cart-drawer-close {
+    @apply rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800 cursor-pointer;
+  }
+
+  .cart-drawer-body {
+    @apply flex-1 overflow-y-auto p-5;
+  }
+
+  .cart-empty {
+    @apply flex h-full flex-col items-center justify-center text-center;
+  }
+
+  .cart-empty-icon {
+    @apply mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-yerba-100 text-yerba-800 text-2xl;
+  }
+
+  .cart-empty-title {
+    @apply font-semibold text-stone-800;
+  }
+
+  .cart-empty-text {
+    @apply mt-1 text-sm text-stone-500;
+  }
+
+  .cart-empty-cta {
+    @apply mt-5 inline-flex shrink-0 items-center justify-center rounded-full bg-yerba-800 px-6 py-3 text-sm font-bold text-white transition hover:bg-yerba-700;
+  }
+
+  .cart-items-list {
+    @apply space-y-4;
+  }
+
+  .cart-item-card {
+    @apply flex gap-3 rounded-xl border border-stone-200 bg-white p-3 shadow-xs;
+  }
+
+  .cart-item-img {
+    @apply h-20 w-20 shrink-0 rounded-lg object-cover bg-stone-100;
+  }
+
+  .cart-item-placeholder {
+    @apply flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-yerba-50 text-2xl;
+  }
+
+  .cart-item-info {
+    @apply flex flex-1 flex-col justify-between;
+  }
+
+  .cart-item-header {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .cart-item-cat {
+    @apply text-[11px] font-medium uppercase tracking-wide text-cuero-600;
+  }
+
+  .cart-item-name {
+    @apply block text-sm font-semibold text-stone-900 hover:text-yerba-700;
+  }
+
+  .cart-item-remove {
+    @apply text-xs text-stone-400 hover:text-red-600 cursor-pointer;
+  }
+
+  .cart-item-bottom {
+    @apply mt-2 flex items-center justify-between;
+  }
+
+  .cart-qty-control {
+    @apply inline-flex items-center rounded-lg border border-stone-200 bg-stone-50;
+  }
+
+  .cart-qty-btn {
+    @apply px-2.5 py-1 text-sm font-bold text-stone-700 hover:bg-stone-200 cursor-pointer;
+  }
+
+  .cart-qty-num {
+    @apply px-2.5 text-sm font-semibold;
+  }
+
+  .cart-item-subtotal {
+    @apply text-sm font-bold text-yerba-900;
+  }
+
+  .cart-form {
+    @apply space-y-4;
+  }
+
+  .cart-form-notice {
+    @apply rounded-xl border border-yerba-100 bg-yerba-50 p-3.5 text-sm text-yerba-900;
+  }
+
+  .cart-form-error {
+    @apply rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700;
+  }
+
+  .cart-label-required {
+    @apply mb-1 block text-sm font-semibold text-stone-800;
+  }
+
+  .cart-required-star {
+    @apply text-red-600;
+  }
+
+  .cart-label-optional {
+    @apply mb-1 block text-sm font-medium text-stone-700;
+  }
+
+  .cart-input {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-yerba-700;
+  }
+
+  .cart-success-wrap {
+    @apply space-y-4;
+  }
+
+  .cart-success-card {
+    @apply rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900;
+  }
+
+  .cart-success-title {
+    @apply text-sm font-bold;
+  }
+
+  .cart-success-text {
+    @apply mt-1 text-xs;
+  }
+
+  .cart-message-preview {
+    @apply max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl border border-stone-200 bg-white p-3 font-mono text-xs text-stone-700;
+  }
+
+  .cart-whatsapp-btn {
+    @apply block w-full rounded-xl bg-[#25D366] py-3 text-center text-sm font-bold text-white shadow-sm transition hover:brightness-95;
+  }
+
+  .cart-copy-btn {
+    @apply w-full rounded-xl border border-stone-300 bg-white py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer;
+  }
+
+  .cart-drawer-footer {
+    @apply border-t border-stone-200 bg-white p-5 space-y-3;
+  }
+
+  .cart-total-row {
+    @apply flex items-center justify-between text-base font-bold text-yerba-900;
+  }
+
+  .cart-buy-btn {
+    @apply w-full rounded-xl bg-yerba-900 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-yerba-800 cursor-pointer;
+  }
+
+  .cart-drawer-footer-form {
+    @apply border-t border-stone-200 bg-white p-5 space-y-2.5;
+  }
+
+  .cart-form-total-row {
+    @apply flex items-center justify-between text-sm font-bold text-yerba-900 pb-1;
+  }
+
+  .cart-submit-wa-btn {
+    @apply w-full rounded-xl bg-yerba-800 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-yerba-700 disabled:opacity-60 cursor-pointer;
+  }
+
+  .cart-back-btn {
+    @apply w-full rounded-xl py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer;
+  }
+}

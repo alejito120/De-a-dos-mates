@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchProducts, type Category, type Product } from "../lib/api";
-import ProductCard from "./ProductCard";
+import { fetchProducts, type Category, type Product } from "../../lib/api";
+import ProductCard from "../ProductCard/ProductCard";
+import "./CatalogExplorer.css";
 
 interface Props {
   initialCategories: Category[];
@@ -28,7 +29,6 @@ export default function CatalogExplorer({
     [initialCategories, selectedCategory]
   );
 
-  // Fetch base list for the selected category (for Termos available models/colors and Mates models)
   useEffect(() => {
     let cancelled = false;
     if (!selectedCategory) return;
@@ -48,7 +48,6 @@ export default function CatalogExplorer({
     };
   }, [selectedCategory]);
 
-  // Available dynamic options derived from category products + schema
   const mateModels = useMemo(() => {
     const schemaField = activeCategoryObj?.attributeSchema.find((f) => f.key === "modelo");
     const set = new Set<string>(schemaField?.options ?? []);
@@ -80,7 +79,6 @@ export default function CatalogExplorer({
     return Array.from(set).sort();
   }, [categorySourceProducts]);
 
-  // Fetch filtered products
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(async () => {
@@ -122,20 +120,16 @@ export default function CatalogExplorer({
     Object.values(attrFilters).some(Boolean) || sort !== "newest";
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5 space-y-4">
+    <div className="catalog-explorer">
+      <div className="catalog-filters-card">
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">
-            Elegí un tipo de producto
-          </p>
-          <div className="flex flex-wrap gap-2">
+          <p className="filter-section-label">Elegí un tipo de producto</p>
+          <div className="filter-pills-row">
             <button
               type="button"
               onClick={() => handleSelectCategory("")}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
-                selectedCategory === ""
-                  ? "bg-yerba-800 text-white"
-                  : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+              className={`category-pill ${
+                selectedCategory === "" ? "category-pill-active" : "category-pill-idle"
               }`}
             >
               Todos
@@ -145,10 +139,8 @@ export default function CatalogExplorer({
                 key={cat.id}
                 type="button"
                 onClick={() => handleSelectCategory(cat.slug)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
-                  selectedCategory === cat.slug
-                    ? "bg-yerba-800 text-white"
-                    : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                className={`category-pill ${
+                  selectedCategory === cat.slug ? "category-pill-active" : "category-pill-idle"
                 }`}
               >
                 {cat.name}
@@ -157,17 +149,14 @@ export default function CatalogExplorer({
           </div>
         </div>
 
-        {/* Filtros específicos para MATES */}
         {selectedCategory === "mates" && (
-          <div className="grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-3">
+          <div className="filter-grid-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Precio
-              </label>
+              <label className="filter-label">Precio</label>
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-yerba-700"
+                className="filter-select"
               >
                 <option value="newest">Destacados</option>
                 <option value="price_asc">Mín a Máx (menor precio)</option>
@@ -176,15 +165,13 @@ export default function CatalogExplorer({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Material
-              </label>
+              <label className="filter-label">Material</label>
               <select
                 value={attrFilters.material ?? ""}
                 onChange={(e) =>
                   setAttrFilters((prev) => ({ ...prev, material: e.target.value }))
                 }
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-yerba-700"
+                className="filter-select"
               >
                 <option value="">Todos</option>
                 {MATE_MATERIALS.map((mat) => (
@@ -196,15 +183,13 @@ export default function CatalogExplorer({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Modelo
-              </label>
+              <label className="filter-label">Modelo</label>
               <select
                 value={attrFilters.modelo ?? ""}
                 onChange={(e) =>
                   setAttrFilters((prev) => ({ ...prev, modelo: e.target.value }))
                 }
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-yerba-700"
+                className="filter-select"
               >
                 <option value="">Todos</option>
                 {mateModels.map((mod) => (
@@ -217,19 +202,16 @@ export default function CatalogExplorer({
           </div>
         )}
 
-        {/* Filtros específicos para YERBAS */}
         {selectedCategory === "yerbas" && (
-          <div className="grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="filter-grid-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Intensidad
-              </label>
+              <label className="filter-label">Intensidad</label>
               <select
                 value={attrFilters.intensidad ?? ""}
                 onChange={(e) =>
                   setAttrFilters((prev) => ({ ...prev, intensidad: e.target.value }))
                 }
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-yerba-700"
+                className="filter-select"
               >
                 <option value="">Todas</option>
                 <option value="Suave">Suave</option>
@@ -238,15 +220,13 @@ export default function CatalogExplorer({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Cantidad
-              </label>
+              <label className="filter-label">Cantidad</label>
               <select
                 value={attrFilters.peso ?? ""}
                 onChange={(e) =>
                   setAttrFilters((prev) => ({ ...prev, peso: e.target.value }))
                 }
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-yerba-700"
+                className="filter-select"
               >
                 <option value="">Todas</option>
                 <option value="500g">500g</option>
@@ -256,19 +236,16 @@ export default function CatalogExplorer({
           </div>
         )}
 
-        {/* Filtros específicos para TERMOS (solo disponibles) */}
         {selectedCategory === "termos" && (
-          <div className="grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="filter-grid-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Modelo (disponibles)
-              </label>
+              <label className="filter-label">Modelo (disponibles)</label>
               <select
                 value={attrFilters.modelo ?? ""}
                 onChange={(e) =>
                   setAttrFilters((prev) => ({ ...prev, modelo: e.target.value }))
                 }
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-yerba-700"
+                className="filter-select"
               >
                 <option value="">Todos los modelos disponibles</option>
                 {availableTermoModels.map((mod) => (
@@ -280,15 +257,13 @@ export default function CatalogExplorer({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Color (disponibles)
-              </label>
+              <label className="filter-label">Color (disponibles)</label>
               <select
                 value={attrFilters.color ?? ""}
                 onChange={(e) =>
                   setAttrFilters((prev) => ({ ...prev, color: e.target.value }))
                 }
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-yerba-700"
+                className="filter-select"
               >
                 <option value="">Todos los colores disponibles</option>
                 {availableTermoColors.map((color) => (
@@ -301,19 +276,16 @@ export default function CatalogExplorer({
           </div>
         )}
 
-        {/* Filtros específicos para BOMBILLAS */}
         {selectedCategory === "bombillas" && (
-          <div className="grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="filter-grid-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Tipo de bombilla
-              </label>
+              <label className="filter-label">Tipo de bombilla</label>
               <select
                 value={attrFilters.modelo ?? ""}
                 onChange={(e) =>
                   setAttrFilters((prev) => ({ ...prev, modelo: e.target.value }))
                 }
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-yerba-700"
+                className="filter-select"
               >
                 <option value="">Todas</option>
                 <option value="Bombilla">Bombilla</option>
@@ -324,11 +296,11 @@ export default function CatalogExplorer({
         )}
 
         {hasActiveSubFilters && (
-          <div className="flex justify-end">
+          <div className="filter-reset-row">
             <button
               type="button"
               onClick={() => handleSelectCategory(selectedCategory)}
-              className="rounded-xl border border-stone-300 px-3.5 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer"
+              className="filter-reset-btn"
             >
               Limpiar filtros
             </button>
@@ -336,27 +308,25 @@ export default function CatalogExplorer({
         )}
       </div>
 
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert-error">{error}</div>}
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="catalog-grid">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-80 animate-pulse rounded-2xl bg-stone-200" />
+            <div key={n} className="catalog-skeleton" />
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-          <p className="text-lg font-bold text-stone-800">No encontramos productos con esos filtros</p>
-          <p className="mt-1 text-sm text-stone-500">
+        <div className="empty-box">
+          <p className="catalog-empty-title">
+            No encontramos productos con esos filtros
+          </p>
+          <p className="catalog-empty-subtitle">
             Probá cambiar las opciones o volver a ver toda la categoría.
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="catalog-grid">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

@@ -1,6 +1,7 @@
 ---
 import "../../styles/global.css";
-import AdminApp from "../../components/admin/AdminApp";
+import "./index.css";
+import AdminApp from "../../components/admin/AdminApp/AdminApp";
 ---
 
 <!doctype html>
@@ -18,7 +19,7 @@ import AdminApp from "../../components/admin/AdminApp";
       rel="stylesheet"
     />
   </head>
-  <body class="bg-crema font-sans text-stone-900 antialiased">
+  <body class="admin-body">
     <AdminApp client:only="react" />
   </body>
 </html>

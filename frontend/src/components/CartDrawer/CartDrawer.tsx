@@ -8,8 +8,9 @@ import {
   isCartOpen,
   removeFromCart,
   updateCartQuantity,
-} from "../stores/cart";
-import { createWhatsAppCheckout, formatPriceArs, resolveAssetUrl } from "../lib/api";
+} from "../../stores/cart";
+import { createWhatsAppCheckout, formatPriceArs, resolveAssetUrl } from "../../lib/api";
+import "./CartDrawer.css";
 
 type DrawerStep = "cart" | "customer_form" | "success";
 
@@ -91,118 +92,96 @@ export default function CartDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-xs"
-        onClick={handleClose}
-      />
+    <div className="cart-overlay-wrap">
+      <div className="cart-backdrop" onClick={handleClose} />
 
-      <aside
-        aria-label="Carrito de compras"
-        className="relative z-10 flex h-full w-full max-w-md flex-col bg-crema shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4">
+      <aside aria-label="Carrito de compras" className="cart-drawer">
+        <div className="cart-drawer-header">
           <div>
-            <h2 className="text-lg font-bold text-yerba-900">
+            <h2 className="cart-drawer-title">
               {step === "cart" && "Tu carrito"}
               {step === "customer_form" && "Tus datos para el pedido"}
               {step === "success" && "¡Pedido listo para enviar!"}
             </h2>
-            <p className="text-xs text-stone-500">De a dos mates · Compra directa por WhatsApp</p>
+            <p className="cart-drawer-subtitle">De a dos mates · Compra directa por WhatsApp</p>
           </div>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Cerrar carrito"
-            className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800 cursor-pointer"
+            className="cart-drawer-close"
           >
             ✕
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="cart-drawer-body">
           {step === "cart" && items.length === 0 && (
-            <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-yerba-100 text-yerba-800 text-2xl">
-                🧉
-              </div>
-              <p className="font-semibold text-stone-800">Tu carrito está vacío</p>
-              <p className="mt-1 text-sm text-stone-500">
+            <div className="cart-empty">
+              <div className="cart-empty-icon">🧉</div>
+              <p className="cart-empty-title">Tu carrito está vacío</p>
+              <p className="cart-empty-text">
                 Explorá mates, yerbas, termos y bombillas para armar tu pedido.
               </p>
-              <a
-                href="/catalogo"
-                onClick={handleClose}
-                className="mt-5 rounded-full bg-yerba-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-yerba-700"
-              >
+              <a href="/catalogo" onClick={handleClose} className="cart-empty-cta">
                 Ver catálogo
               </a>
             </div>
           )}
 
           {step === "cart" && items.length > 0 && (
-            <ul className="space-y-4">
+            <ul className="cart-items-list">
               {items.map((item) => (
-                <li
-                  key={item.productId}
-                  className="flex gap-3 rounded-xl border border-stone-200 bg-white p-3 shadow-xs"
-                >
+                <li key={item.productId} className="cart-item-card">
                   {item.imageUrl ? (
                     <img
                       src={resolveAssetUrl(item.imageUrl)}
                       alt={item.name}
-                      className="h-20 w-20 shrink-0 rounded-lg object-cover bg-stone-100"
+                      className="cart-item-img"
                     />
                   ) : (
-                    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-yerba-50 text-2xl">
-                      🧉
-                    </div>
+                    <div className="cart-item-placeholder">🧉</div>
                   )}
 
-                  <div className="flex flex-1 flex-col justify-between">
-                    <div className="flex items-start justify-between gap-2">
+                  <div className="cart-item-info">
+                    <div className="cart-item-header">
                       <div>
-                        <span className="text-[11px] font-medium uppercase tracking-wide text-cuero-600">
-                          {item.categoryName}
-                        </span>
-                        <a
-                          href={`/productos/${item.slug}`}
-                          className="block text-sm font-semibold text-stone-900 hover:text-yerba-700"
-                        >
+                        <span className="cart-item-cat">{item.categoryName}</span>
+                        <a href={`/productos/${item.slug}`} className="cart-item-name">
                           {item.name}
                         </a>
                       </div>
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.productId)}
-                        className="text-xs text-stone-400 hover:text-red-600 cursor-pointer"
+                        className="cart-item-remove"
                         title="Quitar producto"
                       >
                         Quitar
                       </button>
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between">
-                      <div className="inline-flex items-center rounded-lg border border-stone-200 bg-stone-50">
+                    <div className="cart-item-bottom">
+                      <div className="cart-qty-control">
                         <button
                           type="button"
                           onClick={() => updateCartQuantity(item.productId, item.quantity - 1)}
-                          className="px-2.5 py-1 text-sm font-bold text-stone-700 hover:bg-stone-200 cursor-pointer"
+                          className="cart-qty-btn"
                           aria-label="Restar cantidad"
                         >
                           −
                         </button>
-                        <span className="px-2.5 text-sm font-semibold">{item.quantity}</span>
+                        <span className="cart-qty-num">{item.quantity}</span>
                         <button
                           type="button"
                           onClick={() => updateCartQuantity(item.productId, item.quantity + 1)}
-                          className="px-2.5 py-1 text-sm font-bold text-stone-700 hover:bg-stone-200 cursor-pointer"
+                          className="cart-qty-btn"
                           aria-label="Sumar cantidad"
                         >
                           +
                         </button>
                       </div>
-                      <span className="text-sm font-bold text-yerba-900">
+                      <span className="cart-item-subtotal">
                         {formatPriceArs(item.price * item.quantity)}
                       </span>
                     </div>
@@ -213,21 +192,17 @@ export default function CartDrawer() {
           )}
 
           {step === "customer_form" && (
-            <form id="whatsapp-checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-4">
-              <div className="rounded-xl border border-yerba-100 bg-yerba-50 p-3.5 text-sm text-yerba-900">
-                Ingresá tu <strong>Nombre y Apellido</strong> para armar el mensaje de WhatsApp con el
-                listado de tu carrito ({items.reduce((s, i) => s + i.quantity, 0)} producto/s).
+            <form id="whatsapp-checkout-form" onSubmit={handleCheckoutSubmit} className="cart-form">
+              <div className="cart-form-notice">
+                Ingresá tu <strong>Nombre y Apellido</strong> para armar el mensaje de WhatsApp con
+                el listado de tu carrito ({items.reduce((s, i) => s + i.quantity, 0)} producto/s).
               </div>
 
-              {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                  {error}
-                </div>
-              )}
+              {error && <div className="cart-form-error">{error}</div>}
 
               <div>
-                <label className="mb-1 block text-sm font-semibold text-stone-800">
-                  Nombre <span className="text-red-600">*</span>
+                <label className="cart-label-required">
+                  Nombre <span className="cart-required-star">*</span>
                 </label>
                 <input
                   type="text"
@@ -236,13 +211,13 @@ export default function CartDrawer() {
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="Ej. Juan"
-                  className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-yerba-700"
+                  className="cart-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-semibold text-stone-800">
-                  Apellido <span className="text-red-600">*</span>
+                <label className="cart-label-required">
+                  Apellido <span className="cart-required-star">*</span>
                 </label>
                 <input
                   type="text"
@@ -251,12 +226,12 @@ export default function CartDrawer() {
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Ej. Pérez"
-                  className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-yerba-700"
+                  className="cart-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-stone-700">
+                <label className="cart-label-optional">
                   Teléfono (opcional)
                 </label>
                 <input
@@ -264,12 +239,12 @@ export default function CartDrawer() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Ej. 341 555 1234"
-                  className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-yerba-700"
+                  className="cart-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-stone-700">
+                <label className="cart-label-optional">
                   Aclaraciones / Entrega (opcional)
                 </label>
                 <textarea
@@ -277,40 +252,34 @@ export default function CartDrawer() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ej. Retiro o envío por Rosario, color preferido, etc."
-                  className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-yerba-700"
+                  className="cart-input"
                 />
               </div>
             </form>
           )}
 
           {step === "success" && checkoutResult && (
-            <div className="space-y-4">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-                <p className="text-sm font-bold">¡Listo, {checkoutResult.customerName}!</p>
-                <p className="mt-1 text-xs">
+            <div className="cart-success-wrap">
+              <div className="cart-success-card">
+                <p className="cart-success-title">¡Listo, {checkoutResult.customerName}!</p>
+                <p className="cart-success-text">
                   Se abrió WhatsApp con el detalle de tu carrito. Si tu navegador bloqueó la ventana
                   emergente, tocá el botón de abajo.
                 </p>
               </div>
 
-              <pre className="whitespace-pre-wrap rounded-xl border border-stone-200 bg-white p-3.5 text-xs text-stone-700">
-                {checkoutResult.whatsappMessage}
-              </pre>
+              <pre className="cart-message-preview">{checkoutResult.whatsappMessage}</pre>
 
               <a
                 href={checkoutResult.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95"
+                className="cart-whatsapp-btn"
               >
                 Abrir WhatsApp ahora
               </a>
 
-              <button
-                type="button"
-                onClick={handleCopyMessage}
-                className="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
-              >
+              <button type="button" onClick={handleCopyMessage} className="cart-copy-btn">
                 {copied ? "¡Mensaje copiado!" : "Copiar texto del pedido"}
               </button>
             </div>
@@ -318,8 +287,8 @@ export default function CartDrawer() {
         </div>
 
         {step === "cart" && items.length > 0 && (
-          <div className="border-t border-stone-200 bg-white p-5 space-y-3">
-            <div className="flex items-center justify-between text-base font-bold text-yerba-900">
+          <div className="cart-drawer-footer">
+            <div className="cart-total-row">
               <span>Total estimado</span>
               <span>{formatPriceArs(total)}</span>
             </div>
@@ -329,7 +298,7 @@ export default function CartDrawer() {
                 setError(null);
                 setStep("customer_form");
               }}
-              className="w-full rounded-xl bg-yerba-800 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-yerba-700 cursor-pointer"
+              className="cart-buy-btn"
             >
               Comprar
             </button>
@@ -337,8 +306,8 @@ export default function CartDrawer() {
         )}
 
         {step === "customer_form" && (
-          <div className="border-t border-stone-200 bg-white p-5 space-y-2">
-            <div className="flex items-center justify-between text-sm font-bold text-yerba-900 pb-1">
+          <div className="cart-drawer-footer-form">
+            <div className="cart-form-total-row">
               <span>Total del pedido</span>
               <span>{formatPriceArs(total)}</span>
             </div>
@@ -346,15 +315,11 @@ export default function CartDrawer() {
               type="submit"
               form="whatsapp-checkout-form"
               disabled={submitting}
-              className="w-full rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95 disabled:opacity-60 cursor-pointer"
+              className="cart-submit-wa-btn"
             >
               {submitting ? "Preparando mensaje..." : "Enviar pedido por WhatsApp"}
             </button>
-            <button
-              type="button"
-              onClick={() => setStep("cart")}
-              className="w-full rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50 cursor-pointer"
-            >
+            <button type="button" onClick={() => setStep("cart")} className="cart-back-btn">
               Volver al carrito
             </button>
           </div>

@@ -1,0 +1,11 @@
+@reference "../../styles/global.css";
+
+@layer components {
+  .cart-badge-btn {
+    @apply relative inline-flex items-center gap-2 rounded-full bg-yerba-900 px-7 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-yerba-800 cursor-pointer;
+  }
+
+  .cart-badge-count {
+    @apply inline-flex min-w-5 items-center justify-center rounded-full bg-cuero-600 px-1.5 py-0.5 text-xs font-bold text-white;
+  }
+}

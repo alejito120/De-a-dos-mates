@@ -3,7 +3,8 @@ import {
   adminChangePassword,
   adminUpdateSettings,
   fetchPublicSettings,
-} from "../../lib/api";
+} from "../../../lib/api";
+import "./SettingsManager.css";
 
 export default function SettingsManager() {
   const [whatsappSalesPhone, setWhatsappSalesPhone] = useState("5493413633233");
@@ -58,33 +59,28 @@ export default function SettingsManager() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <form
-        onSubmit={handleSaveSettings}
-        className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs space-y-4"
-      >
+    <div className="settings-grid">
+      <form onSubmit={handleSaveSettings} className="admin-card">
         <div>
-          <h2 className="text-lg font-bold text-yerba-900">Configuración de la tienda</h2>
-          <p className="text-xs text-stone-500">
+          <h2 className="settings-heading">Configuración de la tienda</h2>
+          <p className="settings-desc">
             Número de WhatsApp al que llegan tanto los pedidos del carrito como el botón flotante.
           </p>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-            Nombre del emprendimiento
-          </label>
+          <label className="admin-label">Nombre del emprendimiento</label>
           <input
             type="text"
             required
             value={storeName}
             onChange={(e) => setStoreName(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="admin-input"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
+          <label className="admin-label">
             Número de WhatsApp de ventas (sin + ni espacios)
           </label>
           <input
@@ -93,67 +89,52 @@ export default function SettingsManager() {
             value={whatsappSalesPhone}
             onChange={(e) => setWhatsappSalesPhone(e.target.value)}
             placeholder="5493413633233"
-            className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="admin-input"
           />
-          <p className="mt-1 text-[11px] text-stone-400">
+          <p className="settings-hint">
             Formato recomendado Argentina: 549 + código de área + número (ej. 5493413633233).
           </p>
         </div>
 
-        {settingsMsg && <p className="text-sm font-semibold text-yerba-800">{settingsMsg}</p>}
+        {settingsMsg && <p className="settings-feedback">{settingsMsg}</p>}
 
-        <button
-          type="submit"
-          disabled={savingSettings}
-          className="rounded-xl bg-yerba-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-yerba-700 disabled:opacity-60 cursor-pointer"
-        >
+        <button type="submit" disabled={savingSettings} className="admin-btn-primary">
           {savingSettings ? "Guardando..." : "Guardar configuración"}
         </button>
       </form>
 
-      <form
-        onSubmit={handleChangePassword}
-        className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs space-y-4"
-      >
+      <form onSubmit={handleChangePassword} className="admin-card">
         <div>
-          <h2 className="text-lg font-bold text-yerba-900">Seguridad del administrador</h2>
-          <p className="text-xs text-stone-500">Cambiá tu contraseña de acceso al panel.</p>
+          <h2 className="settings-heading">Seguridad del administrador</h2>
+          <p className="settings-desc">Cambiá tu contraseña de acceso al panel.</p>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-            Contraseña actual
-          </label>
+          <label className="admin-label">Contraseña actual</label>
           <input
             type="password"
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="admin-input"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-            Nueva contraseña (mín. 8 caracteres)
-          </label>
+          <label className="admin-label">Nueva contraseña (mín. 8 caracteres)</label>
           <input
             type="password"
             required
             minLength={8}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            className="admin-input"
           />
         </div>
 
-        {pwdMsg && <p className="text-sm font-semibold text-yerba-800">{pwdMsg}</p>}
+        {pwdMsg && <p className="settings-feedback">{pwdMsg}</p>}
 
-        <button
-          type="submit"
-          disabled={savingPwd}
-          className="rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-stone-800 disabled:opacity-60 cursor-pointer"
-        >
+        <button type="submit" disabled={savingPwd} className="admin-btn-dark">
           {savingPwd ? "Actualizando..." : "Actualizar contraseña"}
         </button>
       </form>

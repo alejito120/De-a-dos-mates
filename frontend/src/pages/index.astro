@@ -1,7 +1,8 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import ProductCard from "../components/ProductCard";
+import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
+import ProductCard from "../components/ProductCard/ProductCard";
 import { fetchProducts, type Product } from "../lib/api";
+import "./index.css";
 
 let featuredProducts: Product[] = [];
 let apiOffline = false;
@@ -19,102 +20,84 @@ try {
 ---
 
 <BaseLayout title="De a dos mates | Mates, Yerbas, Termos y Bombillas">
-  <section class="relative overflow-hidden bg-yerba-900 text-white">
-    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-12 px-6 py-16 sm:px-10 lg:flex-row lg:gap-16 lg:px-12 lg:py-24">
-      <div class="max-w-xl space-y-7">
-        <h1 class="font-display text-4xl font-semibold leading-tight sm:text-5xl lg:text-[54px]">
-          Todo lo que necesitás para compartir unos buenos mates
+  <section class="hero-section">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Lo bueno se comparte
         </h1>
-        <p class="text-lg leading-relaxed text-white/90 sm:text-xl">
+        <p class="hero-subtitle">
           Mates artesanales, bombillas de alpaca y acero, termos de gran duración y las mejores
           yerbas despaladas. Armá tu carrito y envianos tu pedido por WhatsApp en un clic.
         </p>
-        <div class="flex flex-wrap gap-4 pt-2">
-          <a
-            href="/catalogo"
-            class="rounded-full bg-cuero-600 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-cuero-500"
-          >
-            Explorar Catálogo
-          </a>
-          <a
-            href="#como-comprar"
-            class="rounded-full border border-white/80 px-8 py-3.5 text-base font-semibold text-white transition hover:bg-white/10"
-          >
-            Cómo Comprar
-          </a>
+        <div class="hero-actions">
+          <a href="/catalogo" class="btn-cuero">Explorar Catálogo</a>
+          <a href="#como-comprar" class="btn-hero-outline">Cómo Comprar</a>
         </div>
       </div>
 
-      <div class="flex shrink-0 items-center justify-center lg:justify-end">
-        <img
-          src="/logo-letras-blanco.png"
-          alt="De a Dos Mates"
-          class="w-80 sm:w-96 lg:w-[460px] h-auto object-contain lg:-my-8"
-        />
+      <div class="hero-logo-wrap">
+        <img src="/logo-letras-blanco.png" alt="De a Dos Mates" class="hero-logo-img" />
       </div>
     </div>
   </section>
 
   {apiOffline && (
-    <div class="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
-      <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+    <div class="page-container">
+      <div class="alert-warning">
         No se pudo conectar con la API del backend en este momento. Verificá que el servidor
         Express esté iniciado para visualizar los productos.
       </div>
     </div>
   )}
 
-  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
-    <div class="flex items-end justify-between gap-4">
+  <section class="page-container">
+    <div class="section-header">
       <div>
-        <h2 class="font-display text-2xl font-bold text-yerba-900 sm:text-3xl">
-          Productos destacados
-        </h2>
-        <p class="mt-1 text-sm text-stone-600">
+        <h2 class="section-title">Productos destacados</h2>
+        <p class="section-subtitle">
           Elegí tus favoritos y sumalos al carrito para concretar por WhatsApp.
         </p>
       </div>
-      <a href="/catalogo" class="text-sm font-bold text-yerba-900 hover:underline">
-        Ver todos →
-      </a>
+      <a href="/catalogo" class="section-link">Ver todos →</a>
     </div>
 
     {featuredProducts.length > 0 ? (
-      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="products-grid">
         {featuredProducts.map((product) => (
           <ProductCard product={product} client:load />
         ))}
       </div>
     ) : (
-      <div class="mt-6 rounded-2xl border border-stone-200 bg-stone-50 p-8 text-center text-sm text-stone-500">
+      <div class="empty-box-soft">
         Todavía no hay productos cargados. Podés crearlos desde{" "}
-        <a href="/admin" class="font-semibold text-yerba-900 underline">/admin</a>.
+        <a href="/admin" class="empty-admin-link">/admin</a>.
       </div>
     )}
   </section>
 
-  <section id="como-comprar" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-    <div class="rounded-3xl border border-stone-200 bg-stone-50 p-8 shadow-xs sm:p-10">
-      <h2 class="font-display text-2xl font-bold text-yerba-900">¿Cómo funciona la compra?</h2>
-      <div class="mt-6 grid gap-6 md:grid-cols-3">
-        <div class="rounded-2xl bg-white p-5 border border-stone-200/70">
-          <span class="text-2xl font-bold text-yerba-900">1.</span>
-          <h3 class="mt-2 font-bold text-stone-900">Elegí tus productos</h3>
-          <p class="mt-1 text-sm text-stone-600">
+  <section id="como-comprar" class="page-container-spaced">
+    <div class="how-to-box">
+      <h2 class="section-title">¿Cómo funciona la compra?</h2>
+      <div class="how-to-grid">
+        <div class="how-to-step">
+          <span class="how-to-num">1.</span>
+          <h3 class="how-to-title">Elegí tus productos</h3>
+          <p class="how-to-text">
             Filtrá por mates, yerbas, termos o bombillas y sumalos al carrito.
           </p>
         </div>
-        <div class="rounded-2xl bg-white p-5 border border-stone-200/70">
-          <span class="text-2xl font-bold text-yerba-900">2.</span>
-          <h3 class="mt-2 font-bold text-stone-900">Apretá Comprar</h3>
-          <p class="mt-1 text-sm text-stone-600">
+        <div class="how-to-step">
+          <span class="how-to-num">2.</span>
+          <h3 class="how-to-title">Apretá Comprar</h3>
+          <p class="how-to-text">
             Completá tu Nombre y Apellido para identificar tu pedido.
           </p>
         </div>
-        <div class="rounded-2xl bg-white p-5 border border-stone-200/70">
-          <span class="text-2xl font-bold text-yerba-900">3.</span>
-          <h3 class="mt-2 font-bold text-stone-900">Coordinamos por WhatsApp</h3>
-          <p class="mt-1 text-sm text-stone-600">
+        <div class="how-to-step">
+          <span class="how-to-num">3.</span>
+          <h3 class="how-to-title">Coordinamos por WhatsApp</h3>
+          <p class="how-to-text">
             Se abre WhatsApp con el listado y total listo para enviarnos y acordar pago y entrega.
           </p>
         </div>

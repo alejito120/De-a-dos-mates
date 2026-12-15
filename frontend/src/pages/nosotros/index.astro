@@ -1,0 +1,81 @@
+---
+import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
+import "./nosotros.css";
+---
+
+<BaseLayout
+  title="Nosotros | De a dos mates"
+  description="Conocé a los socios detrás de De a dos mates y nuestra historia."
+>
+  <section class="nosotros-container">
+    <div class="nosotros-banner">
+      <div class="nosotros-banner-copy">
+        <span class="nosotros-banner-pill">Sobre nosotros</span>
+        <h1 class="nosotros-banner-title">Somos De a dos mates</h1>
+        <p class="nosotros-banner-text">
+          Un emprendimiento nacido entre amigos alrededor de una buena ronda de mates. Creemos que
+          el mate no es solo una infusión: es excusa para charlar, compartir tiempo y disfrutar de
+          productos hechos para durar.
+        </p>
+      </div>
+      <div class="nosotros-banner-media">
+        <img
+          src="/mates-separados-blanco.webp"
+          alt="De a dos mates"
+          class="nosotros-banner-img"
+        />
+      </div>
+    </div>
+
+    <div class="nosotros-partners-section">
+      <h2 class="nosotros-partners-title">Los socios del emprendimiento</h2>
+      <p class="section-subtitle">
+        Detrás de cada selección de yerbas, mates, bombillas y termos estamos nosotros dos, atendiendo
+        cada consulta y armando cada pedido de manera personalizada.
+      </p>
+
+      <div class="nosotros-cards-grid">
+        <article class="nosotros-card">
+          <div class="partner-header">
+            <span class="partner-icon">🧉</span>
+            <div>
+              <h3 class="partner-name">Socio Fundador 1</h3>
+              <p class="partner-role">Selección de mates y bombillas</p>
+            </div>
+          </div>
+          <p class="partner-bio">
+            Encargado de elegir cada mate de cuero, cuero crudo y madera junto a los artesanos,
+            cuidando las terminaciones, virolas y la calidad de cada pieza antes de sumarla al
+            catálogo.
+          </p>
+        </article>
+
+        <article class="nosotros-card">
+          <div class="partner-header">
+            <span class="partner-icon">🌿</span>
+            <div>
+              <h3 class="partner-name">Socio Fundador 2</h3>
+              <p class="partner-role">Yerbas, termos y atención por WhatsApp</p>
+            </div>
+          </div>
+          <p class="partner-bio">
+            Responsable de seleccionar las mejores yerbas despaladas, termos y de asesorarte de
+            forma directa por WhatsApp para que encuentres el combo ideal según tu forma de cebar.
+          </p>
+        </article>
+      </div>
+    </div>
+
+    <div class="nosotros-cta-card">
+      <div>
+        <h2 class="nosotros-cta-title">
+          ¿Querés asesoramiento para armar tu equipo matero?
+        </h2>
+        <p class="section-subtitle">
+          Escribinos por el botón de WhatsApp o explorá el catálogo para armar tu carrito.
+        </p>
+      </div>
+      <a href="/catalogo" class="btn-yerba-pill">Ver catálogo</a>
+    </div>
+  </section>
+</BaseLayout>

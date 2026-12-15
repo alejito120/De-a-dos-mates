@@ -1,0 +1,7 @@
+@reference "../../styles/global.css";
+
+@layer components {
+  .admin-body {
+    @apply bg-crema font-sans text-stone-900 antialiased;
+  }
+}

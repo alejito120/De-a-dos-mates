@@ -12,7 +12,8 @@ import {
   type Category,
   type CategoryAttributeField,
   type Product,
-} from "../../lib/api";
+} from "../../../lib/api";
+import "./ProductsManager.css";
 
 interface Props {
   products: Product[];
@@ -234,11 +235,11 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="pm-root">
+      <div className="pm-header">
         <div>
-          <h2 className="text-xl font-bold text-yerba-900">Productos ({products.length})</h2>
-          <p className="text-sm text-stone-500">
+          <h2 className="pm-title">Productos ({products.length})</h2>
+          <p className="pm-subtitle">
             Creá, editá o eliminá mates, yerbas, termos y bombillas.
           </p>
         </div>
@@ -247,45 +248,36 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
           type="button"
           onClick={openCreateForm}
           disabled={categories.length === 0}
-          className="rounded-xl bg-yerba-800 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-yerba-700 disabled:opacity-50 cursor-pointer"
+          className="pm-new-btn"
         >
           + Nuevo producto
         </button>
       </div>
 
       {formState && (
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-5"
-        >
-          <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-            <h3 className="text-lg font-bold text-stone-900">
+        <form onSubmit={handleSubmit} className="pm-form-card">
+          <div className="pm-form-header">
+            <h3 className="pm-form-title">
               {formState.id === null ? "Nuevo producto" : `Editando: ${formState.name}`}
             </h3>
             <button
               type="button"
               onClick={() => setFormState(null)}
-              className="text-sm font-semibold text-stone-500 hover:text-stone-800 cursor-pointer"
+              className="pm-form-cancel-top"
             >
               Cancelar
             </button>
           </div>
 
-          {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
+          {error && <div className="alert-error">{error}</div>}
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="pm-grid">
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-                Categoría *
-              </label>
+              <label className="admin-label">Categoría *</label>
               <select
                 value={formState.categoryId}
                 onChange={(e) => handleCategoryChange(Number(e.target.value))}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="admin-input"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -295,24 +287,20 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
               </select>
             </div>
 
-            <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-                Nombre del producto *
-              </label>
+            <div className="pm-col-span-2">
+              <label className="admin-label">Nombre del producto *</label>
               <input
                 type="text"
                 required
                 value={formState.name}
                 onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                 placeholder="Ej. Mate Imperial Calabaza Virola Cincelada"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-                Precio (ARS) *
-              </label>
+              <label className="admin-label">Precio (ARS) *</label>
               <input
                 type="number"
                 required
@@ -320,14 +308,12 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                 step="0.01"
                 value={formState.price}
                 onChange={(e) => setFormState({ ...formState, price: e.target.value })}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-                Precio anterior (opcional)
-              </label>
+              <label className="admin-label">Precio anterior (opcional)</label>
               <input
                 type="number"
                 min="1"
@@ -335,36 +321,34 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                 value={formState.compareAtPrice}
                 onChange={(e) => setFormState({ ...formState, compareAtPrice: e.target.value })}
                 placeholder="Para mostrar oferta"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                className="admin-input"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase text-stone-600">
-              Descripción
-            </label>
+            <label className="admin-label">Descripción</label>
             <textarea
               rows={3}
               value={formState.description}
               onChange={(e) => setFormState({ ...formState, description: e.target.value })}
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+              className="admin-input"
             />
           </div>
 
           {selectedCategory && selectedCategory.attributeSchema.length > 0 && (
-            <div className="rounded-xl border border-yerba-100 bg-yerba-50/60 p-4">
-              <h4 className="mb-3 text-sm font-bold text-yerba-900">
+            <div className="pm-attrs-box">
+              <h4 className="pm-attrs-title">
                 Atributos de {selectedCategory.name}
               </h4>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="pm-grid">
                 {selectedCategory.attributeSchema.map((field) => {
                   const val = formState.attributes[field.key];
                   const datalistId = `datalist-${selectedCategory.id}-${field.key}`;
 
                   return (
                     <div key={field.key}>
-                      <label className="mb-1 block text-xs font-semibold text-stone-700">
+                      <label className="pm-attr-label">
                         {field.label}
                         {field.unit ? ` (${field.unit})` : ""}
                         {field.required ? " *" : ""}
@@ -382,7 +366,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                               },
                             })
                           }
-                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                          className="pm-input-white"
                         >
                           <option value="true">Sí</option>
                           <option value="false">No</option>
@@ -403,7 +387,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                               },
                             })
                           }
-                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                          className="pm-input-white"
                         />
                       ) : field.type === "select" && !field.allowCustom ? (
                         <select
@@ -418,7 +402,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                               },
                             })
                           }
-                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                          className="pm-input-white"
                         >
                           <option value="">Seleccionar...</option>
                           {(field.options ?? []).map((opt) => (
@@ -448,7 +432,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                                 ? `Elegí o escribí (ej. ${field.options[0]})`
                                 : ""
                             }
-                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                            className="pm-input-white"
                           />
                           {field.options?.length ? (
                             <datalist id={datalistId}>
@@ -466,31 +450,28 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
             </div>
           )}
 
-          <div className="space-y-3">
-            <label className="block text-xs font-bold uppercase text-stone-600">
+          <div className="pm-images-section">
+            <label className="admin-label">
               Imágenes del producto (JPG, PNG, WebP · máx 5 MB)
             </label>
 
             {formState.existingImages.length > 0 && (
-              <div className="flex flex-wrap gap-3">
+              <div className="pm-images-grid">
                 {formState.existingImages.map((img) => (
-                  <div
-                    key={img.id}
-                    className="relative w-28 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-1.5"
-                  >
+                  <div key={img.id} className="pm-image-card">
                     <img
                       src={resolveAssetUrl(img.url)}
                       alt={img.altText || formState.name}
-                      className="h-20 w-full rounded-lg object-cover"
+                      className="pm-image-preview"
                     />
-                    <div className="mt-1.5 flex items-center justify-between gap-1">
+                    <div className="pm-image-actions">
                       <button
                         type="button"
                         onClick={() =>
                           formState.id !== null && handleSetPrimary(formState.id, img.id)
                         }
-                        className={`text-[10px] font-bold cursor-pointer ${
-                          img.isPrimary ? "text-emerald-700" : "text-stone-500 hover:text-yerba-800"
+                        className={`pm-image-primary-btn ${
+                          img.isPrimary ? "pm-image-primary-active" : "pm-image-primary-idle"
                         }`}
                       >
                         {img.isPrimary ? "Principal" : "Hacer ppal"}
@@ -500,7 +481,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
                         onClick={() =>
                           formState.id !== null && handleRemoveImage(formState.id, img.id)
                         }
-                        className="text-[10px] font-bold text-red-600 hover:underline cursor-pointer"
+                        className="pm-image-delete-btn"
                       >
                         Borrar
                       </button>
@@ -515,73 +496,69 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
               multiple
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => setPendingFiles(e.target.files)}
-              className="block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-yerba-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-yerba-900 hover:file:bg-yerba-200"
+              className="pm-file-input"
             />
           </div>
 
-          <div className="flex flex-wrap gap-5 pt-1">
-            <label className="flex items-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
+          <div className="pm-checks-row">
+            <label className="pm-check-label">
               <input
                 type="checkbox"
                 checked={formState.isAvailable}
                 onChange={(e) => setFormState({ ...formState, isAvailable: e.target.checked })}
-                className="h-4 w-4 accent-yerba-800"
+                className="pm-checkbox"
               />
               Disponible para la venta
             </label>
 
-            <label className="flex items-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
+            <label className="pm-check-label">
               <input
                 type="checkbox"
                 checked={formState.isFeatured}
                 onChange={(e) => setFormState({ ...formState, isFeatured: e.target.checked })}
-                className="h-4 w-4 accent-yerba-800"
+                className="pm-checkbox"
               />
               Destacado en portada
             </label>
 
-            <label className="flex items-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
+            <label className="pm-check-label">
               <input
                 type="checkbox"
                 checked={formState.isActive}
                 onChange={(e) => setFormState({ ...formState, isActive: e.target.checked })}
-                className="h-4 w-4 accent-yerba-800"
+                className="pm-checkbox"
               />
               Visible en catálogo
             </label>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="pm-form-footer">
             <button
               type="button"
               onClick={() => setFormState(null)}
-              className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 cursor-pointer"
+              className="pm-btn-cancel"
             >
               Cancelar
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-xl bg-yerba-800 px-5 py-2 text-sm font-bold text-white hover:bg-yerba-700 disabled:opacity-60 cursor-pointer"
-            >
+            <button type="submit" disabled={saving} className="pm-btn-save">
               {saving ? "Guardando..." : "Guardar producto"}
             </button>
           </div>
         </form>
       )}
 
-      <div className="flex flex-wrap gap-3 rounded-2xl border border-stone-200 bg-white p-4">
+      <div className="pm-filter-bar">
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar producto..."
-          className="flex-1 min-w-52 rounded-xl border border-stone-300 px-3 py-2 text-sm"
+          className="pm-search-input"
         />
         <select
           value={filterCat}
           onChange={(e) => setFilterCat(e.target.value)}
-          className="rounded-xl border border-stone-300 px-3 py-2 text-sm"
+          className="pm-cat-select"
         >
           <option value="">Todas las categorías</option>
           {categories.map((cat) => (
@@ -592,86 +569,81 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-xs">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500">
+      <div className="pm-table-wrap">
+        <table className="pm-table">
+          <thead className="pm-table-head">
             <tr>
-              <th className="px-4 py-3">Producto</th>
-              <th className="px-4 py-3">Categoría</th>
-              <th className="px-4 py-3">Atributos</th>
-              <th className="px-4 py-3">Precio</th>
-              <th className="px-4 py-3">Estado</th>
-              <th className="px-4 py-3 text-right">Acciones</th>
+              <th className="pm-th">Producto</th>
+              <th className="pm-th">Categoría</th>
+              <th className="pm-th">Atributos</th>
+              <th className="pm-th">Precio</th>
+              <th className="pm-th">Estado</th>
+              <th className="pm-th-right">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100">
+          <tbody className="pm-table-body">
             {filteredProducts.map((product) => {
               const img = product.images.find((i) => i.isPrimary) ?? product.images[0];
               const schema = product.category?.attributeSchema ?? [];
               return (
-                <tr key={product.id} className="hover:bg-stone-50/70">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
+                <tr key={product.id} className="pm-row">
+                  <td className="pm-td">
+                    <div className="pm-product-cell">
                       {img ? (
                         <img
                           src={resolveAssetUrl(img.url)}
                           alt={product.name}
-                          className="h-11 w-11 rounded-lg object-cover bg-stone-100"
+                          className="pm-thumb"
                         />
                       ) : (
-                        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-yerba-50 text-lg">
+                        <div className="pm-thumb-placeholder">
                           🧉
                         </div>
                       )}
                       <div>
-                        <p className="font-bold text-stone-900">{product.name}</p>
+                        <p className="pm-product-name">{product.name}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-medium text-stone-700">
+                  <td className="pm-td-cat">
                     {product.category?.name ?? "—"}
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-1 max-w-xs">
+                  <td className="pm-td">
+                    <div className="pm-attrs-chips">
                       {schema.map((field) => (
-                        <span
-                          key={field.key}
-                          className="rounded bg-stone-100 px-1.5 py-0.5 text-[11px] text-stone-700"
-                        >
+                        <span key={field.key} className="pm-attr-chip">
                           {field.label}:{" "}
                           {formatAttributeValue(field, product.attributes[field.key])}
                         </span>
                       ))}
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-bold text-yerba-900">
+                  <td className="pm-td-price">
                     {formatPriceArs(product.price)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="pm-td">
                     <button
                       type="button"
                       onClick={() => handleToggleAvailable(product)}
-                      className={`rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                        product.isAvailable
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-stone-200 text-stone-600"
-                      }`}
+                      className={
+                        product.isAvailable ? "pm-status-available" : "pm-status-paused"
+                      }
                     >
                       {product.isAvailable ? "Disponible" : "Pausado"}
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                  <td className="pm-td-actions">
                     <button
                       type="button"
                       onClick={() => openEditForm(product)}
-                      className="rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer"
+                      className="pm-btn-edit"
                     >
                       Editar
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(product)}
-                      className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+                      className="pm-btn-delete"
                     >
                       Eliminar
                     </button>
@@ -681,7 +653,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
             })}
             {filteredProducts.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-stone-500">
+                <td colSpan={6} className="pm-td-empty">
                   No hay productos que coincidan con el filtro.
                 </td>
               </tr>

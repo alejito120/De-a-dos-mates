@@ -1,0 +1,23 @@
+@reference "../../../styles/global.css";
+
+@layer components {
+  .settings-grid {
+    @apply grid gap-6 lg:grid-cols-2;
+  }
+
+  .settings-heading {
+    @apply text-lg font-bold text-yerba-900;
+  }
+
+  .settings-desc {
+    @apply text-xs text-stone-500;
+  }
+
+  .settings-hint {
+    @apply mt-1 text-[11px] text-stone-400;
+  }
+
+  .settings-feedback {
+    @apply text-sm font-semibold text-yerba-800;
+  }
+}
