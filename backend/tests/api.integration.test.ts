@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import request from "supertest";
+import bcrypt from "bcryptjs";
 import type { PrismaClient } from "@prisma/client";
 import { createApp } from "../src/app.js";
 import { signAdminToken } from "../src/middlewares/auth.js";
@@ -297,5 +298,136 @@ describe("API integration", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.image.isPrimary).toBe(true);
+  });
+
+  it("updates admin email and recoveryPhone with currentPassword verification", async () => {
+    const mockDb = createMockPrisma() as unknown as Record<string, unknown>;
+    const passwordHash = await bcrypt.hash("Admin1234!", 4);
+    const adminRow = {
+      id: 1,
+      email: "admin@deadosmates.com",
+      name: "Administrador",
+      passwordHash,
+      recoveryPhone: "5493413633233",
+      resetCodeHash: null,
+      resetCodeExpiresAt: null,
+      resetCodeChannel: null,
+      role: "ADMIN",
+      isActive: true,
+    };
+
+    mockDb.adminUser = {
+      findUnique: vi.fn().mockImplementation(async ({ where }: { where: { id?: number; email?: string } }) => {
+        if (where.id === 1) return adminRow;
+        if (where.email === adminRow.email) return adminRow;
+        return null;
+      }),
+      update: vi.fn().mockImplementation(async ({ data }: { data: Partial<typeof adminRow> }) => {
+        Object.assign(adminRow, data);
+        return adminRow;
+      }),
+    };
+
+    const app = createApp(mockDb as unknown as PrismaClient);
+    const token = signAdminToken({ userId: 1, email: "admin@deadosmates.com", role: "ADMIN" });
+
+    const badPwd = await request(app)
+      .patch("/api/auth/account")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ email: "nuevo@gmail.com", recoveryPhone: "5493415550000", currentPassword: "wrong" });
+    expect(badPwd.status).toBe(400);
+
+    const okRes = await request(app)
+      .patch("/api/auth/account")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        email: "Nuevo@gmail.com",
+        recoveryPhone: "+54 9 341 555 0000",
+        currentPassword: "Admin1234!",
+      });
+    expect(okRes.status).toBe(200);
+    expect(okRes.body.admin.email).toBe("nuevo@gmail.com");
+    expect(okRes.body.admin.recoveryPhone).toBe("5493415550000");
+    expect(okRes.body.token).toBeTruthy();
+  });
+
+  it("supports password recovery via Gmail and phone number", async () => {
+    const mockDb = createMockPrisma() as unknown as Record<string, unknown>;
+    const passwordHash = await bcrypt.hash("Admin1234!", 4);
+    const adminRow = {
+      id: 1,
+      email: "dueno@gmail.com",
+      name: "Administrador",
+      passwordHash,
+      recoveryPhone: "5493413633233",
+      resetCodeHash: null as string | null,
+      resetCodeExpiresAt: null as Date | null,
+      resetCodeChannel: null as string | null,
+      role: "ADMIN",
+      isActive: true,
+    };
+
+    mockDb.adminUser = {
+      findUnique: vi.fn().mockImplementation(async ({ where }: { where: { email?: string } }) =>
+        where.email === adminRow.email ? adminRow : null
+      ),
+      findMany: vi.fn().mockResolvedValue([adminRow]),
+      update: vi.fn().mockImplementation(async ({ data }: { data: Partial<typeof adminRow> }) => {
+        Object.assign(adminRow, data);
+        return adminRow;
+      }),
+    };
+
+    const app = createApp(mockDb as unknown as PrismaClient);
+
+    // 1. Recovery via Gmail
+    const forgotEmail = await request(app)
+      .post("/api/auth/forgot-password")
+      .send({ channel: "email", identifier: "dueno@gmail.com" });
+    expect(forgotEmail.status).toBe(200);
+    expect(forgotEmail.body.delivered).toBe(true);
+    expect(forgotEmail.body.devCode).toMatch(/^\d{6}$/);
+
+    const badReset = await request(app)
+      .post("/api/auth/reset-password")
+      .send({
+        channel: "email",
+        identifier: "dueno@gmail.com",
+        code: "000000",
+        newPassword: "NuevaClave123!",
+      });
+    expect(badReset.status).toBe(400);
+
+    const resetEmail = await request(app)
+      .post("/api/auth/reset-password")
+      .send({
+        channel: "email",
+        identifier: "dueno@gmail.com",
+        code: forgotEmail.body.devCode,
+        newPassword: "NuevaClave123!",
+      });
+    expect(resetEmail.status).toBe(200);
+    expect(await bcrypt.compare("NuevaClave123!", adminRow.passwordHash)).toBe(true);
+    expect(adminRow.resetCodeHash).toBeNull();
+
+    // 2. Recovery via Phone
+    const forgotPhone = await request(app)
+      .post("/api/auth/forgot-password")
+      .send({ channel: "phone", identifier: "+54 9 341 363 3233" });
+    expect(forgotPhone.status).toBe(200);
+    expect(forgotPhone.body.delivered).toBe(true);
+    expect(forgotPhone.body.whatsappUrl).toContain("https://wa.me/5493413633233?text=");
+    expect(forgotPhone.body.devCode).toMatch(/^\d{6}$/);
+
+    const resetPhone = await request(app)
+      .post("/api/auth/reset-password")
+      .send({
+        channel: "phone",
+        identifier: "5493413633233",
+        code: forgotPhone.body.devCode,
+        newPassword: "ClavePorTelefono99!",
+      });
+    expect(resetPhone.status).toBe(200);
+    expect(await bcrypt.compare("ClavePorTelefono99!", adminRow.passwordHash)).toBe(true);
   });
 });

@@ -1,6 +1,32 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
+import obamaPhoto from "../../assets/socios/obama.jpeg";
+import papaPhoto from "../../assets/socios/papa.jpg";
+import ramonPhoto from "../../assets/socios/ramon.jpg";
 import "./nosotros.css";
+
+const INSTAGRAM_URL = "https://www.instagram.com/deados.mates/?hl=es-la";
+
+const partners = [
+  {
+    name: "Obama",
+    photo: obamaPhoto.src,
+    alt: "Obama tomando mate",
+    quote: "“Las tardes son lindas cuando tomo mate.”",
+  },
+  {
+    name: "Papa Francisco",
+    photo: papaPhoto.src,
+    alt: "Papa Francisco tomando mate",
+    quote: "“Sin mate no hago misa.”",
+  },
+  {
+    name: "Ramón",
+    photo: ramonPhoto.src,
+    alt: "Ramón tomando mate",
+    quote: "“Los mejores mates los hace Locki.”",
+  },
+];
 ---
 
 <BaseLayout
@@ -10,7 +36,6 @@ import "./nosotros.css";
   <section class="nosotros-container">
     <div class="nosotros-banner">
       <div class="nosotros-banner-copy">
-        <span class="nosotros-banner-pill">Sobre nosotros</span>
         <h1 class="nosotros-banner-title">Somos De a dos mates</h1>
         <p class="nosotros-banner-text">
           Un emprendimiento nacido entre amigos alrededor de una buena ronda de mates. Creemos que
@@ -20,7 +45,7 @@ import "./nosotros.css";
       </div>
       <div class="nosotros-banner-media">
         <img
-          src="/mates-separados-blanco.webp"
+          src="/logo-letras-blanco.png"
           alt="De a dos mates"
           class="nosotros-banner-img"
         />
@@ -30,39 +55,44 @@ import "./nosotros.css";
     <div class="nosotros-partners-section">
       <h2 class="nosotros-partners-title">Los socios del emprendimiento</h2>
       <p class="section-subtitle">
-        Detrás de cada selección de yerbas, mates, bombillas y termos estamos nosotros dos, atendiendo
+        Detrás de cada selección de yerbas, mates, bombillas y termos estamos nosotros, atendiendo
         cada consulta y armando cada pedido de manera personalizada.
       </p>
 
       <div class="nosotros-cards-grid">
-        <article class="nosotros-card">
-          <div class="partner-header">
-            <span class="partner-icon">🧉</span>
-            <div>
-              <h3 class="partner-name">Socio Fundador 1</h3>
-              <p class="partner-role">Selección de mates y bombillas</p>
+        {partners.map((partner) => (
+          <article class="nosotros-card">
+            <div class="partner-photo-wrap">
+              <img src={partner.photo} alt={partner.alt} class="partner-photo" />
             </div>
-          </div>
-          <p class="partner-bio">
-            Encargado de elegir cada mate de cuero, cuero crudo y madera junto a los artesanos,
-            cuidando las terminaciones, virolas y la calidad de cada pieza antes de sumarla al
-            catálogo.
-          </p>
-        </article>
-
-        <article class="nosotros-card">
-          <div class="partner-header">
-            <span class="partner-icon">🌿</span>
-            <div>
-              <h3 class="partner-name">Socio Fundador 2</h3>
-              <p class="partner-role">Yerbas, termos y atención por WhatsApp</p>
+            <div class="partner-body">
+              <h3 class="partner-name">{partner.name}</h3>
+              <p class="partner-quote">{partner.quote}</p>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="partner-ig-btn"
+              >
+                <svg
+                  class="partner-ig-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+                <span>Instagram</span>
+              </a>
             </div>
-          </div>
-          <p class="partner-bio">
-            Responsable de seleccionar las mejores yerbas despaladas, termos y de asesorarte de
-            forma directa por WhatsApp para que encuentres el combo ideal según tu forma de cebar.
-          </p>
-        </article>
+          </article>
+        ))}
       </div>
     </div>
 

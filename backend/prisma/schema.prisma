@@ -8,14 +8,18 @@ datasource db {
 }
 
 model AdminUser {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique @db.NVarChar(180)
-  name         String   @db.NVarChar(120)
-  passwordHash String   @db.NVarChar(255)
-  role         String   @default("ADMIN") @db.NVarChar(40)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                 Int       @id @default(autoincrement())
+  email              String    @unique @db.NVarChar(180)
+  name               String    @db.NVarChar(120)
+  passwordHash       String    @db.NVarChar(255)
+  recoveryPhone      String?   @db.NVarChar(30)
+  resetCodeHash      String?   @db.NVarChar(255)
+  resetCodeExpiresAt DateTime?
+  resetCodeChannel   String?   @db.NVarChar(20)
+  role               String    @default("ADMIN") @db.NVarChar(40)
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 model StoreSetting {

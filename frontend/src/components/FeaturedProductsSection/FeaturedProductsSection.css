@@ -1,0 +1,15 @@
+@reference "../../styles/global.css";
+
+@layer components {
+  .load-more-row {
+    @apply mt-8 flex justify-center;
+  }
+
+  .load-more-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-[4px] border border-primary bg-surface-container-lowest px-6 py-2.5 font-label text-sm font-bold text-primary transition-colors duration-150 ease-out hover:bg-primary hover:text-on-primary disabled:opacity-60 cursor-pointer;
+  }
+
+  .load-more-icon {
+    @apply text-[18px] leading-none;
+  }
+}

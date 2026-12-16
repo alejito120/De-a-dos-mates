@@ -2,43 +2,59 @@
 
 @layer components {
   .hero-section {
-    @apply relative overflow-hidden bg-yerba-900 text-white;
+    @apply relative flex min-h-[580px] w-full items-center overflow-hidden border-b border-outline-variant bg-primary-container text-on-primary;
+  }
+
+  .hero-bg-wrap {
+    @apply pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[62%];
+  }
+
+  .hero-bg-img {
+    @apply h-full w-full object-cover;
+  }
+
+  .hero-bg-gradient {
+    @apply absolute inset-0 bg-gradient-to-r from-primary-container via-primary-container/80 to-transparent;
   }
 
   .hero-inner {
-    @apply mx-auto flex max-w-7xl flex-col items-center justify-between gap-12 px-6 py-16 sm:px-10 lg:flex-row lg:gap-16 lg:px-12 lg:py-24;
+    @apply relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-8 px-6 py-12 sm:px-8 lg:grid-cols-12 lg:py-16;
   }
 
   .hero-content {
-    @apply max-w-xl space-y-7;
+    @apply flex flex-col items-start gap-6 lg:col-span-6;
   }
 
   .hero-title {
-    @apply font-display text-4xl font-semibold leading-tight sm:text-5xl lg:text-[54px];
+    @apply font-display text-[32px] leading-[38px] font-semibold tracking-[-0.5px] text-on-primary text-balance sm:text-[52px] sm:leading-[58px] sm:tracking-[-0.75px];
   }
 
   .hero-subtitle {
-    @apply text-lg leading-relaxed text-white/90 sm:text-xl;
+    @apply max-w-prose font-body text-[18px] leading-[28px] text-on-primary-container text-pretty;
   }
 
   .hero-actions {
-    @apply flex flex-wrap gap-4 pt-2;
+    @apply flex flex-wrap items-center gap-4 pt-2;
   }
 
   .hero-logo-wrap {
-    @apply flex shrink-0 items-center justify-center lg:justify-end;
+    @apply flex items-center justify-center lg:col-span-6;
   }
 
   .hero-logo-img {
-    @apply w-80 sm:w-96 lg:w-[460px] h-auto object-contain lg:-my-8;
+    @apply h-56 sm:h-64 w-auto object-contain drop-shadow-sm;
   }
 
   .btn-cuero {
-    @apply rounded-full bg-cuero-600 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-cuero-500;
+    @apply inline-flex items-center justify-center gap-2 rounded-[4px] bg-secondary px-6 py-3 font-label text-[14px] leading-[20px] font-bold tracking-[0.25px] text-on-secondary transition-colors duration-150 ease-out hover:bg-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary;
+  }
+
+  .hero-btn-icon {
+    @apply text-[16px] leading-none;
   }
 
   .btn-hero-outline {
-    @apply rounded-full border border-white/80 px-8 py-3.5 text-base font-semibold text-white transition hover:bg-white/10;
+    @apply inline-flex items-center justify-center gap-2 rounded-[4px] border border-on-primary-container px-6 py-3 font-label text-[14px] leading-[20px] font-bold tracking-[0.25px] text-on-primary transition-colors duration-150 ease-out hover:bg-primary;
   }
 
   .page-container {
@@ -50,23 +66,23 @@
   }
 
   .section-header {
-    @apply flex items-end justify-between gap-4;
+    @apply flex items-end justify-between gap-4 border-b border-outline-variant pb-4;
   }
 
   .section-link {
-    @apply text-sm font-bold text-yerba-900 hover:underline;
+    @apply font-label text-sm font-bold text-primary transition-colors duration-150 hover:text-secondary hover:underline;
   }
 
   .products-grid {
-    @apply mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4;
+    @apply mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4;
   }
 
   .empty-admin-link {
-    @apply font-semibold text-yerba-900 underline;
+    @apply font-bold text-primary underline hover:text-secondary;
   }
 
   .how-to-box {
-    @apply rounded-3xl border border-stone-200 bg-stone-50 p-8 shadow-xs sm:p-10;
+    @apply rounded-[6px] border border-outline-variant bg-surface-container-low p-8 sm:p-10;
   }
 
   .how-to-grid {
@@ -74,18 +90,18 @@
   }
 
   .how-to-step {
-    @apply rounded-2xl bg-white p-5 border border-stone-200/70;
+    @apply rounded-[4px] border border-outline-variant bg-surface-container-lowest p-5;
   }
 
   .how-to-num {
-    @apply text-2xl font-bold text-yerba-900;
+    @apply font-mono text-xl font-medium text-secondary tabular-nums;
   }
 
   .how-to-title {
-    @apply mt-2 font-bold text-stone-900;
+    @apply mt-2 font-display text-xl font-semibold text-on-surface;
   }
 
   .how-to-text {
-    @apply mt-1 text-sm text-stone-600;
+    @apply mt-1 font-body text-[15px] leading-[22px] text-on-surface-variant;
   }
 }

@@ -2,56 +2,84 @@
 
 @layer components {
   .product-card {
-    @apply min-w-0 flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md;
+    @apply w-full min-w-0 flex flex-col justify-between rounded-[4px] border border-outline-variant bg-surface-container-lowest overflow-hidden hover:border-primary transition-colors duration-150 ease-out;
+  }
+
+  .product-card-top {
+    @apply p-2.5 flex flex-col gap-2.5;
   }
 
   .product-card-media {
-    @apply relative block aspect-square overflow-hidden bg-stone-100;
+    @apply relative rounded-[4px] overflow-hidden bg-surface-container;
+  }
+
+  .product-card-media-link {
+    @apply block w-full aspect-square;
   }
 
   .product-card-img {
-    @apply h-full w-full object-cover transition duration-300;
-  }
-
-  .product-card:hover .product-card-img {
-    @apply scale-105;
+    @apply w-full h-full object-cover;
   }
 
   .product-card-placeholder {
-    @apply flex h-full w-full items-center justify-center bg-yerba-50 text-5xl;
+    @apply flex h-full w-full items-center justify-center bg-surface-container-low text-4xl;
   }
 
-  .product-card-body {
-    @apply min-w-0 flex flex-1 flex-col justify-between p-4;
+  .product-card-thumbs {
+    @apply absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-[4px] bg-surface/90 border border-outline-variant px-1.5 py-0.5;
   }
 
-  .product-card-info {
-    @apply min-w-0;
+  .product-card-thumb-dot {
+    @apply rounded-[2px] overflow-hidden border transition-opacity duration-150 cursor-pointer;
+  }
+
+  .product-card-thumb-active {
+    @apply border-primary opacity-100;
+  }
+
+  .product-card-thumb-idle {
+    @apply border-transparent opacity-80 hover:opacity-100;
+  }
+
+  .product-card-thumb-img {
+    @apply w-3.5 h-3.5 object-cover block;
+  }
+
+  .product-card-header {
+    @apply flex flex-col gap-0.5 min-w-0;
+  }
+
+  .product-card-category {
+    @apply font-label text-[10px] leading-[13px] font-semibold tracking-[0.5px] uppercase text-secondary;
   }
 
   .product-card-title {
-    @apply line-clamp-2 text-lg sm:text-xl font-extrabold leading-snug text-stone-900 hover:text-yerba-700;
+    @apply font-headline text-[17px] leading-[22px] font-semibold text-on-surface line-clamp-2;
     overflow-wrap: anywhere;
   }
 
+  .product-card-title-link {
+    @apply transition-colors duration-150 hover:text-primary;
+  }
+
   .product-card-desc {
-    @apply mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-600;
+    @apply font-body text-[12.5px] leading-[17px] tracking-[0.1px] text-on-surface-variant text-pretty line-clamp-2;
     overflow-wrap: anywhere;
   }
 
   .product-card-footer {
-    @apply mt-4 space-y-3;
+    @apply px-2.5 pb-2.5 pt-2 border-t border-outline-variant flex items-center justify-between gap-1.5;
   }
 
   .product-price-row {
-    @apply flex items-baseline gap-2;
+    @apply flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 min-w-0;
   }
 
   .product-price-main {
-    @apply text-xl font-extrabold text-yerba-900;
+    @apply font-mono text-[13px] leading-[18px] font-medium text-primary tabular-nums;
   }
 
   .product-price-old {
-    @apply text-xs text-stone-400 line-through;
+    @apply font-mono text-[11px] text-outline line-through tabular-nums;
   }
 }

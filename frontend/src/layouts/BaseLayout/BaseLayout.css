@@ -1,47 +1,112 @@
 @reference "../../styles/global.css";
 
 @layer components {
+  .site-preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: #ffffff;
+    opacity: 1;
+    transition: opacity 420ms ease-out;
+    pointer-events: auto;
+  }
+
+  .site-preloader.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .site-preloader.is-done {
+    display: none;
+  }
+
+  .site-preloader-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .site-preloader-light {
+    background-color: #ffffff;
+  }
+
+  .site-preloader-green {
+    background-color: #1B3D24;
+    clip-path: circle(0% at 0% 0%);
+    will-change: clip-path;
+    transition: clip-path 700ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .site-preloader.is-wiping .site-preloader-green {
+    clip-path: circle(150% at 0% 0%);
+  }
+
+  .site-preloader-logo {
+    width: clamp(210px, 34vw, 320px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+  }
+
   .site-header {
-    @apply sticky top-0 z-30 border-b border-stone-200/80 bg-white/95 shadow-sm backdrop-blur-md;
+    @apply sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/95 backdrop-blur-sm;
   }
 
   .site-header-inner {
-    @apply mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6;
+    @apply mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr];
   }
 
   .site-logo-link {
-    @apply flex items-center shrink-0;
+    @apply flex items-center shrink-0 md:justify-self-start;
   }
 
   .site-logo-img {
-    @apply h-14 w-auto sm:h-16 object-contain;
+    @apply h-14 w-auto aspect-[3/2] sm:h-16 object-contain;
   }
 
   .site-nav-desktop {
-    @apply hidden items-center gap-12 text-base sm:text-[17px] font-medium text-stone-800 md:flex;
+    @apply hidden items-center gap-8 lg:gap-10 font-body text-[15px] font-bold text-on-surface-variant md:flex md:justify-self-center;
   }
 
   .site-nav-mobile {
-    @apply flex items-center justify-around border-t border-stone-100 px-3 py-2.5 text-sm font-medium text-stone-700 md:hidden;
+    @apply flex items-center justify-around border-t border-outline-variant bg-surface-container-low px-3 py-2.5 font-body text-sm font-bold text-on-surface-variant md:hidden;
   }
 
   .site-header-actions {
-    @apply flex items-center gap-4 shrink-0;
+    @apply flex items-center gap-3 sm:gap-4 shrink-0 md:justify-self-end;
   }
 
   .site-admin-link {
-    @apply hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 sm:inline-block;
+    @apply hidden rounded-[4px] border border-transparent px-2.5 py-1.5 font-label text-sm font-bold text-on-surface-variant transition-colors duration-150 ease-out hover:border-outline-variant hover:bg-surface-container hover:text-primary sm:inline-block;
   }
 
   .nav-link-underline {
     position: relative;
     display: inline-block;
     padding-bottom: 4px;
-    transition: color 0.2s ease;
+    text-align: center;
+    transition: color 150ms ease-out, transform 150ms ease-out;
   }
 
-  .nav-link-underline:hover {
-    color: var(--color-yerba-900);
+  .nav-link-underline::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 700;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .nav-link-underline:hover,
+  .nav-link-underline:focus-visible {
+    color: var(--color-primary);
+    transform: translateY(-1px);
   }
 
   .nav-link-underline::after {
@@ -51,10 +116,10 @@
     right: 0;
     bottom: 0;
     height: 2px;
-    background-color: #16381c;
+    background-color: var(--color-primary);
     transform: scaleX(0);
     transform-origin: center;
-    transition: transform 0.28s ease-out;
+    transition: transform 200ms ease-out;
   }
 
   .nav-link-underline:hover::after,
@@ -62,8 +127,18 @@
     transform: scaleX(1);
   }
 
+  .nav-link-active {
+    color: var(--color-primary);
+    font-weight: 700;
+    transform: translateY(-1px);
+  }
+
+  .nav-link-active::after {
+    transform: scaleX(1);
+  }
+
   .site-footer {
-    @apply mt-16 border-t border-stone-200 bg-stone-50;
+    @apply mt-16 border-t border-outline-variant bg-surface-container-low;
   }
 
   .site-footer-inner {
@@ -71,26 +146,38 @@
   }
 
   .site-footer-brand {
-    @apply font-display text-lg font-bold text-yerba-900;
+    @apply font-display text-xl font-semibold text-primary;
   }
 
   .site-footer-desc {
-    @apply mt-1 text-sm text-stone-500;
+    @apply mt-1 font-body text-sm text-on-surface-variant;
   }
 
   .site-footer-links {
-    @apply flex flex-wrap items-center gap-4 text-sm font-medium text-stone-600;
+    @apply flex flex-wrap items-center gap-5 font-body text-sm font-bold text-on-surface-variant;
   }
 
   .site-footer-link {
-    @apply hover:text-yerba-900;
+    @apply transition-colors duration-150 hover:text-primary;
   }
 
   .site-footer-bottom {
-    @apply border-t border-stone-200/80 px-4 py-4 sm:px-6;
+    @apply border-t border-outline-variant px-4 py-4 sm:px-6;
   }
 
   .site-footer-copy {
-    @apply mx-auto max-w-7xl text-center text-xs text-stone-500;
+    @apply mx-auto max-w-7xl text-center font-body text-xs text-on-surface-variant;
+  }
+
+  .site-footer-social {
+    @apply mt-4 flex items-center gap-3;
+  }
+
+  .site-footer-social-link {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant transition-colors duration-150 ease-out hover:border-primary hover:bg-primary hover:text-on-primary;
+  }
+
+  .site-footer-social-icon {
+    @apply h-4 w-4;
   }
 }

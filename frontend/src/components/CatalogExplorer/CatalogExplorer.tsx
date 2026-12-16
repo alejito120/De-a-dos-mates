@@ -6,22 +6,28 @@ import "./CatalogExplorer.css";
 interface Props {
   initialCategories: Category[];
   initialProducts: Product[];
+  initialTotal?: number;
   initialCategorySlug?: string;
 }
 
 const MATE_MATERIALS = ["Cuero", "Cuero crudo", "Madera"];
+const PAGE_SIZE = 12;
 
 export default function CatalogExplorer({
   initialCategories,
   initialProducts,
+  initialTotal,
   initialCategorySlug = "",
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategorySlug);
   const [sort, setSort] = useState("newest");
   const [attrFilters, setAttrFilters] = useState<Record<string, string>>({});
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [total, setTotal] = useState<number>(initialTotal ?? initialProducts.length);
+  const [page, setPage] = useState(1);
   const [categorySourceProducts, setCategorySourceProducts] = useState<Product[]>(initialProducts);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isFirstRender = useRef(true);
 
@@ -88,16 +94,19 @@ export default function CatalogExplorer({
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setPage(1);
 
     fetchProducts({
       category: selectedCategory || undefined,
       sort: selectedCategory === "mates" ? sort : "newest",
       attributes: attrFilters,
-      limit: 60,
+      page: 1,
+      limit: PAGE_SIZE,
     })
       .then((res) => {
         if (!cancelled) {
           setProducts(res.products);
+          setTotal(res.pagination.total);
         }
       })
       .catch((err) => {
@@ -122,6 +131,35 @@ export default function CatalogExplorer({
 
   const hasActiveSubFilters =
     Object.values(attrFilters).some(Boolean) || sort !== "newest";
+  const hasMore = products.length < total;
+
+  const handleLoadMore = async () => {
+    if (loadingMore || loading || !hasMore) return;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    setError(null);
+
+    try {
+      const res = await fetchProducts({
+        category: selectedCategory || undefined,
+        sort: selectedCategory === "mates" ? sort : "newest",
+        attributes: attrFilters,
+        page: nextPage,
+        limit: PAGE_SIZE,
+      });
+      setProducts((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const incoming = res.products.filter((p) => !seen.has(p.id));
+        return [...prev, ...incoming];
+      });
+      setTotal(res.pagination.total);
+      setPage(nextPage);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error cargando más productos");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   return (
     <div className="catalog-explorer">
@@ -333,11 +371,31 @@ export default function CatalogExplorer({
             </p>
           </div>
         ) : (
-          <div className={`catalog-grid ${loading ? "catalog-grid-loading" : ""}`}>
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className={`catalog-grid ${loading ? "catalog-grid-loading" : ""}`}>
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+
+            {hasMore && (
+              <div className="catalog-load-more-row">
+                <button
+                  type="button"
+                  onClick={handleLoadMore}
+                  disabled={loadingMore || loading}
+                  className="catalog-load-more-btn"
+                >
+                  <span>{loadingMore ? "Cargando..." : "Ver más"}</span>
+                  {!loadingMore && (
+                    <span className="material-symbols-outlined catalog-load-more-icon" aria-hidden="true">
+                      expand_more
+                    </span>
+                  )}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

@@ -4,21 +4,25 @@ import CatalogExplorer from "../../components/CatalogExplorer/CatalogExplorer";
 import { fetchCategories, fetchProducts, type Category, type Product } from "../../lib/api";
 import "./catalogo.css";
 
+const PAGE_SIZE = 12;
 const initialCategorySlug = Astro.url.searchParams.get("categoria") || "";
 
 let categories: Category[] = [];
 let products: Product[] = [];
+let totalProducts = 0;
 
 try {
   const [cats, prodRes] = await Promise.all([
     fetchCategories(),
     fetchProducts({
       category: initialCategorySlug || undefined,
-      limit: 60,
+      page: 1,
+      limit: PAGE_SIZE,
     }),
   ]);
   categories = cats;
   products = prodRes.products;
+  totalProducts = prodRes.pagination.total;
 } catch {
   // Handle offline backend gracefully
 }
@@ -37,6 +41,7 @@ try {
       client:load
       initialCategories={categories}
       initialProducts={products}
+      initialTotal={totalProducts}
       initialCategorySlug={initialCategorySlug}
     />
   </section>
