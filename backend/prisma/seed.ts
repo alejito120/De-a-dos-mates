@@ -330,6 +330,7 @@ async function main() {
       email: adminEmail,
       name: adminName,
       passwordHash,
+      recoveryPhone: whatsappPhone,
       role: "ADMIN",
       isActive: true,
     },

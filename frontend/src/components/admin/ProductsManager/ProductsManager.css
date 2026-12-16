@@ -10,31 +10,31 @@
   }
 
   .pm-title {
-    @apply text-xl font-bold text-yerba-900;
+    @apply font-display text-2xl font-semibold text-primary;
   }
 
   .pm-subtitle {
-    @apply text-sm text-stone-500;
+    @apply font-body text-sm text-on-surface-variant;
   }
 
   .pm-new-btn {
-    @apply rounded-xl bg-yerba-800 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-yerba-700 disabled:opacity-50 cursor-pointer;
+    @apply rounded-[4px] bg-primary px-4 py-2.5 font-label text-sm font-bold text-on-primary transition-colors duration-150 hover:bg-primary-container disabled:opacity-50 cursor-pointer;
   }
 
   .pm-form-card {
-    @apply rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-5;
+    @apply rounded-[4px] border border-outline-variant bg-surface-container-lowest p-6 space-y-5;
   }
 
   .pm-form-header {
-    @apply flex items-center justify-between border-b border-stone-100 pb-3;
+    @apply flex items-center justify-between border-b border-outline-variant pb-3;
   }
 
   .pm-form-title {
-    @apply text-lg font-bold text-stone-900;
+    @apply font-display text-xl font-semibold text-on-surface;
   }
 
   .pm-form-cancel-top {
-    @apply text-sm font-semibold text-stone-500 hover:text-stone-800 cursor-pointer;
+    @apply font-label text-sm font-bold text-on-surface-variant hover:text-primary cursor-pointer;
   }
 
   .pm-grid {
@@ -46,19 +46,19 @@
   }
 
   .pm-attrs-box {
-    @apply rounded-xl border border-yerba-100 bg-yerba-50/60 p-4;
+    @apply rounded-[4px] border border-outline-variant bg-surface-container-low p-4;
   }
 
   .pm-attrs-title {
-    @apply mb-3 text-sm font-bold text-yerba-900;
+    @apply mb-3 font-label text-sm font-bold text-primary;
   }
 
   .pm-attr-label {
-    @apply mb-1 block text-xs font-semibold text-stone-700;
+    @apply mb-1 block font-label text-xs font-bold text-on-surface-variant;
   }
 
   .pm-input-white {
-    @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm;
+    @apply w-full rounded-[4px] border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-sm text-on-surface outline-none focus:border-primary;
   }
 
   .pm-images-section {
@@ -70,19 +70,19 @@
   }
 
   .pm-image-card {
-    @apply relative w-32 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 p-1.5;
+    @apply relative w-32 overflow-hidden rounded-[4px] border border-outline-variant bg-surface-container-low p-1.5;
   }
 
   .pm-image-card-cover {
-    @apply border-yerba-700 bg-yerba-50/70;
+    @apply border-primary bg-on-primary-container/30;
   }
 
   .pm-image-preview {
-    @apply h-20 w-full rounded-lg object-cover;
+    @apply h-20 w-full rounded-[2px] object-cover;
   }
 
   .pm-image-badge-pending {
-    @apply absolute top-2.5 left-2.5 rounded-md bg-cuero-600/90 px-1.5 py-0.5 text-[10px] font-bold text-white;
+    @apply absolute top-2.5 left-2.5 rounded-[2px] bg-secondary px-1.5 py-0.5 font-label text-[10px] font-bold text-on-secondary;
   }
 
   .pm-image-actions {
@@ -90,27 +90,27 @@
   }
 
   .pm-image-primary-btn {
-    @apply text-[10px] font-bold cursor-pointer;
+    @apply font-label text-[10px] font-bold cursor-pointer;
   }
 
   .pm-image-primary-active {
-    @apply text-emerald-700;
+    @apply text-success;
   }
 
   .pm-image-primary-idle {
-    @apply text-stone-500 hover:text-yerba-800;
+    @apply text-on-surface-variant hover:text-primary;
   }
 
   .pm-image-delete-btn {
-    @apply text-[10px] font-bold text-red-600 hover:underline disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer;
+    @apply font-label text-[10px] font-bold text-error hover:underline disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer;
   }
 
   .pm-file-input {
-    @apply block w-full text-sm text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-yerba-50 file:px-3 file:py-2 file:text-xs file:font-bold file:text-yerba-900 hover:file:bg-yerba-100 cursor-pointer;
+    @apply block w-full text-sm text-on-surface-variant file:mr-3 file:rounded-[4px] file:border file:border-outline-variant file:bg-surface-container-low file:px-3 file:py-2 file:font-label file:text-xs file:font-bold file:text-primary hover:file:border-primary cursor-pointer;
   }
 
   .pm-images-hint {
-    @apply text-xs text-stone-500;
+    @apply font-body text-xs text-on-surface-variant;
   }
 
   .pm-checks-row {
@@ -118,15 +118,15 @@
   }
 
   .pm-hidden-warning {
-    @apply rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900;
+    @apply rounded-[4px] border border-brand-amber/40 bg-tertiary-container/60 px-3.5 py-2 text-xs font-bold text-on-tertiary-container;
   }
 
   .pm-check-label {
-    @apply flex items-center gap-2 text-sm font-medium text-stone-700 cursor-pointer;
+    @apply flex items-center gap-2 font-body text-sm font-bold text-on-surface-variant cursor-pointer;
   }
 
   .pm-checkbox {
-    @apply h-4 w-4 accent-yerba-800;
+    @apply h-4 w-4 accent-primary;
   }
 
   .pm-form-footer {
@@ -134,27 +134,27 @@
   }
 
   .pm-btn-cancel {
-    @apply rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer;
+    @apply rounded-[4px] border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label text-sm font-bold text-on-surface-variant hover:border-primary hover:text-primary cursor-pointer;
   }
 
   .pm-btn-save {
-    @apply rounded-xl bg-yerba-800 px-5 py-2 text-sm font-bold text-white hover:bg-yerba-700 disabled:opacity-60 cursor-pointer;
+    @apply rounded-[4px] bg-primary px-5 py-2 font-label text-sm font-bold text-on-primary transition-colors duration-150 hover:bg-primary-container disabled:opacity-60 cursor-pointer;
   }
 
   .pm-filter-bar {
-    @apply flex flex-wrap gap-3 rounded-2xl border border-stone-200 bg-white p-4;
+    @apply flex flex-wrap gap-3 rounded-[4px] border border-outline-variant bg-surface-container-lowest p-4;
   }
 
   .pm-search-input {
-    @apply flex-1 min-w-52 rounded-xl border border-stone-300 px-3 py-2 text-sm;
+    @apply flex-1 min-w-52 rounded-[4px] border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-sm text-on-surface outline-none focus:border-primary;
   }
 
   .pm-cat-select {
-    @apply w-auto rounded-xl border border-stone-300 px-3 py-2 text-sm;
+    @apply w-auto rounded-[4px] border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-sm text-on-surface outline-none focus:border-primary;
   }
 
   .pm-table-wrap {
-    @apply overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-xs;
+    @apply overflow-x-auto rounded-[4px] border border-outline-variant bg-surface-container-lowest;
   }
 
   .pm-table {
@@ -162,7 +162,7 @@
   }
 
   .pm-table-head {
-    @apply border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500;
+    @apply border-b border-outline-variant bg-surface-container-low font-label text-xs uppercase tracking-[0.4px] text-on-surface-variant;
   }
 
   .pm-th {
@@ -174,11 +174,11 @@
   }
 
   .pm-table-body {
-    @apply divide-y divide-stone-100;
+    @apply divide-y divide-outline-variant/60;
   }
 
   .pm-row {
-    @apply hover:bg-stone-50/70;
+    @apply transition-colors duration-150 hover:bg-surface-container-low/70;
   }
 
   .pm-td {
@@ -186,11 +186,11 @@
   }
 
   .pm-td-cat {
-    @apply px-4 py-3 font-medium text-stone-700;
+    @apply px-4 py-3 font-body font-bold text-on-surface-variant;
   }
 
   .pm-td-price {
-    @apply px-4 py-3 font-bold text-yerba-900;
+    @apply px-4 py-3 font-mono font-medium tabular-nums text-primary;
   }
 
   .pm-td-actions {
@@ -198,7 +198,7 @@
   }
 
   .pm-td-empty {
-    @apply px-4 py-8 text-center text-stone-500;
+    @apply px-4 py-8 text-center text-on-surface-variant;
   }
 
   .pm-product-cell {
@@ -206,15 +206,15 @@
   }
 
   .pm-thumb {
-    @apply h-11 w-11 rounded-lg object-cover bg-stone-100;
+    @apply h-11 w-11 rounded-[4px] border border-outline-variant object-cover bg-surface-container;
   }
 
   .pm-thumb-placeholder {
-    @apply flex h-11 w-11 items-center justify-center rounded-lg bg-yerba-50 text-lg;
+    @apply flex h-11 w-11 items-center justify-center rounded-[4px] border border-outline-variant bg-surface-container text-lg;
   }
 
   .pm-product-name {
-    @apply font-bold text-stone-900;
+    @apply font-display text-base font-semibold text-on-surface;
   }
 
   .pm-attrs-chips {
@@ -222,7 +222,7 @@
   }
 
   .pm-attr-chip {
-    @apply rounded bg-stone-100 px-1.5 py-0.5 text-[11px] text-stone-700;
+    @apply rounded-[2px] border border-outline-variant bg-surface-container-low px-1.5 py-0.5 font-label text-[11px] text-on-surface-variant;
   }
 
   .pm-status-group {
@@ -230,26 +230,42 @@
   }
 
   .pm-status-available {
-    @apply rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 cursor-pointer;
+    @apply rounded-[4px] border border-success/30 bg-on-primary-container/60 px-2.5 py-1 font-label text-xs font-bold text-primary cursor-pointer;
   }
 
   .pm-status-paused {
-    @apply rounded-full bg-stone-200 px-2.5 py-1 text-xs font-semibold text-stone-600 cursor-pointer;
+    @apply rounded-[4px] border border-outline-variant bg-surface-container px-2.5 py-1 font-label text-xs font-bold text-on-surface-variant cursor-pointer;
   }
 
   .pm-visibility-visible {
-    @apply rounded-full bg-yerba-100 px-2.5 py-1 text-xs font-semibold text-yerba-900 cursor-pointer;
+    @apply rounded-[4px] border border-outline-variant bg-surface-variant px-2.5 py-1 font-label text-xs font-bold text-primary cursor-pointer;
   }
 
   .pm-visibility-hidden {
-    @apply rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 cursor-pointer;
+    @apply rounded-[4px] border border-brand-amber/40 bg-tertiary-container/70 px-2.5 py-1 font-label text-xs font-bold text-on-tertiary-container cursor-pointer;
   }
 
   .pm-btn-edit {
-    @apply rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer;
+    @apply rounded-[4px] border border-outline-variant bg-surface-container-lowest px-2.5 py-1 font-label text-xs font-bold text-on-surface-variant transition-colors duration-150 hover:border-primary hover:text-primary cursor-pointer;
   }
 
   .pm-btn-delete {
-    @apply rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer;
+    @apply rounded-[4px] border border-error/30 bg-surface-container-lowest px-2.5 py-1 font-label text-xs font-bold text-error transition-colors duration-150 hover:bg-error-container cursor-pointer;
+  }
+
+  .pm-load-more-row {
+    @apply flex flex-col items-center gap-2 pt-2;
+  }
+
+  .pm-load-more-info {
+    @apply font-mono text-xs tabular-nums text-on-surface-variant;
+  }
+
+  .pm-load-more-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-[4px] border border-primary bg-surface-container-lowest px-6 py-2.5 font-label text-sm font-bold text-primary transition-colors duration-150 ease-out hover:bg-primary hover:text-on-primary cursor-pointer;
+  }
+
+  .pm-load-more-icon {
+    @apply text-[18px] leading-none;
   }
 }

@@ -6,10 +6,10 @@
   }
 
   .catalog-header {
-    @apply mb-6;
+    @apply mb-6 border-b border-outline-variant pb-4;
   }
 
   .catalog-title {
-    @apply font-display text-3xl font-bold text-yerba-900 sm:text-4xl;
+    @apply font-display text-[28px] leading-[34px] font-semibold tracking-[-0.25px] text-primary sm:text-[40px] sm:leading-[46px] sm:tracking-[-0.5px];
   }
 }

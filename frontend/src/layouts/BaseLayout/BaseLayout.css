@@ -1,8 +1,60 @@
 @reference "../../styles/global.css";
 
 @layer components {
+  .site-preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: #ffffff;
+    opacity: 1;
+    transition: opacity 420ms ease-out;
+    pointer-events: auto;
+  }
+
+  .site-preloader.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .site-preloader.is-done {
+    display: none;
+  }
+
+  .site-preloader-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .site-preloader-light {
+    background-color: #ffffff;
+  }
+
+  .site-preloader-green {
+    background-color: #1B3D24;
+    clip-path: circle(0% at 0% 0%);
+    will-change: clip-path;
+    transition: clip-path 700ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .site-preloader.is-wiping .site-preloader-green {
+    clip-path: circle(150% at 0% 0%);
+  }
+
+  .site-preloader-logo {
+    width: clamp(210px, 34vw, 320px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+  }
+
   .site-header {
-    @apply sticky top-0 z-30 w-full bg-crema/95 shadow-sm backdrop-blur-sm;
+    @apply sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/95 backdrop-blur-sm;
   }
 
   .site-header-inner {
@@ -18,19 +70,19 @@
   }
 
   .site-nav-desktop {
-    @apply hidden items-center gap-8 lg:gap-10 text-base font-medium text-ink-muted md:flex md:justify-self-center;
+    @apply hidden items-center gap-8 lg:gap-10 font-body text-[15px] font-bold text-on-surface-variant md:flex md:justify-self-center;
   }
 
   .site-nav-mobile {
-    @apply flex items-center justify-around border-t border-surface-high px-3 py-2.5 text-sm font-medium text-ink-muted md:hidden;
+    @apply flex items-center justify-around border-t border-outline-variant bg-surface-container-low px-3 py-2.5 font-body text-sm font-bold text-on-surface-variant md:hidden;
   }
 
   .site-header-actions {
-    @apply flex items-center gap-4 sm:gap-5 shrink-0 md:justify-self-end;
+    @apply flex items-center gap-3 sm:gap-4 shrink-0 md:justify-self-end;
   }
 
   .site-admin-link {
-    @apply hidden rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition-colors duration-200 hover:text-yerba-900 sm:inline-block;
+    @apply hidden rounded-[4px] border border-transparent px-2.5 py-1.5 font-label text-sm font-bold text-on-surface-variant transition-colors duration-150 ease-out hover:border-outline-variant hover:bg-surface-container hover:text-primary sm:inline-block;
   }
 
   .nav-link-underline {
@@ -38,7 +90,7 @@
     display: inline-block;
     padding-bottom: 4px;
     text-align: center;
-    transition: color 0.2s ease, transform 0.22s ease-out;
+    transition: color 150ms ease-out, transform 150ms ease-out;
   }
 
   .nav-link-underline::before {
@@ -53,8 +105,8 @@
 
   .nav-link-underline:hover,
   .nav-link-underline:focus-visible {
-    color: var(--color-yerba-900);
-    transform: translateY(-2px);
+    color: var(--color-primary);
+    transform: translateY(-1px);
   }
 
   .nav-link-underline::after {
@@ -64,10 +116,10 @@
     right: 0;
     bottom: 0;
     height: 2px;
-    background-color: var(--color-yerba-900);
+    background-color: var(--color-primary);
     transform: scaleX(0);
     transform-origin: center;
-    transition: transform 0.28s ease-out;
+    transition: transform 200ms ease-out;
   }
 
   .nav-link-underline:hover::after,
@@ -76,9 +128,9 @@
   }
 
   .nav-link-active {
-    color: var(--color-yerba-900);
+    color: var(--color-primary);
     font-weight: 700;
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .nav-link-active::after {
@@ -86,7 +138,7 @@
   }
 
   .site-footer {
-    @apply mt-16 border-t border-outline-variant/40 bg-surface;
+    @apply mt-16 border-t border-outline-variant bg-surface-container-low;
   }
 
   .site-footer-inner {
@@ -94,27 +146,27 @@
   }
 
   .site-footer-brand {
-    @apply font-display text-lg font-bold text-yerba-900;
+    @apply font-display text-xl font-semibold text-primary;
   }
 
   .site-footer-desc {
-    @apply mt-1 text-sm text-ink-muted;
+    @apply mt-1 font-body text-sm text-on-surface-variant;
   }
 
   .site-footer-links {
-    @apply flex flex-wrap items-center gap-5 text-sm font-medium text-ink-muted;
+    @apply flex flex-wrap items-center gap-5 font-body text-sm font-bold text-on-surface-variant;
   }
 
   .site-footer-link {
-    @apply transition-colors hover:text-yerba-900;
+    @apply transition-colors duration-150 hover:text-primary;
   }
 
   .site-footer-bottom {
-    @apply border-t border-outline-variant/40 px-4 py-4 sm:px-6;
+    @apply border-t border-outline-variant px-4 py-4 sm:px-6;
   }
 
   .site-footer-copy {
-    @apply mx-auto max-w-7xl text-center text-xs text-ink-muted;
+    @apply mx-auto max-w-7xl text-center font-body text-xs text-on-surface-variant;
   }
 
   .site-footer-social {
@@ -122,7 +174,7 @@
   }
 
   .site-footer-social-link {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant/60 bg-crema text-ink-muted transition-colors hover:border-yerba-900 hover:bg-yerba-900 hover:text-white;
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant transition-colors duration-150 ease-out hover:border-primary hover:bg-primary hover:text-on-primary;
   }
 
   .site-footer-social-icon {

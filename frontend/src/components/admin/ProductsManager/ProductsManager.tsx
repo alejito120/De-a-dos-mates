@@ -28,6 +28,7 @@ interface PendingImage {
 
 const MIN_PRODUCT_IMAGES = 1;
 const MAX_PRODUCT_IMAGES = 3;
+const ADMIN_PAGE_SIZE = 10;
 
 interface ProductFormState {
   id: number | null;
@@ -63,6 +64,7 @@ function buildDefaultAttributes(
 export default function ProductsManager({ products, categories, onRefresh }: Props) {
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState<string>("");
+  const [visibleCount, setVisibleCount] = useState(ADMIN_PAGE_SIZE);
   const [formState, setFormState] = useState<ProductFormState | null>(null);
   const [pendingFiles, setPendingFiles] = useState<PendingImage[]>([]);
   const [pendingPrimaryIndex, setPendingPrimaryIndex] = useState<number | null>(null);
@@ -96,6 +98,17 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
       return true;
     });
   }, [products, search, filterCat]);
+
+  useEffect(() => {
+    setVisibleCount(ADMIN_PAGE_SIZE);
+  }, [search, filterCat]);
+
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount]
+  );
+
+  const hasMoreAdminProducts = visibleCount < filteredProducts.length;
 
   const selectedCategory = useMemo(
     () => categories.find((c) => c.id === formState?.categoryId) ?? null,
@@ -784,7 +797,7 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
             </tr>
           </thead>
           <tbody className="pm-table-body">
-            {filteredProducts.map((product) => {
+            {visibleProducts.map((product) => {
               const img = product.images.find((i) => i.isPrimary) ?? product.images[0];
               const schema = product.category?.attributeSchema ?? [];
               return (
@@ -874,6 +887,24 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
           </tbody>
         </table>
       </div>
+
+      {hasMoreAdminProducts && (
+        <div className="pm-load-more-row">
+          <span className="pm-load-more-info">
+            Mostrando {visibleProducts.length} de {filteredProducts.length} productos
+          </span>
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + ADMIN_PAGE_SIZE)}
+            className="pm-load-more-btn"
+          >
+            <span>Ver más</span>
+            <span className="material-symbols-outlined pm-load-more-icon" aria-hidden="true">
+              expand_more
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

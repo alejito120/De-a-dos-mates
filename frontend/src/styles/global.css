@@ -1,46 +1,116 @@
 @import "tailwindcss";
 
 @theme {
-  --color-yerba-950: #002209;
-  --color-yerba-900: #16381c;
-  --color-yerba-800: #1d4724;
-  --color-yerba-700: #2c4e30;
+  /* De a Dos — Mates Design System Colors */
+  --color-brand-green: #1B3D24;
+  --color-brand-brown: #6E472B;
+  --color-brand-amber: #B86B35;
+  --color-success: #2E6F40;
+
+  --color-primary: #032710;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #1B3D24;
+  --color-on-primary-container: #D3FBD6;
+
+  --color-secondary: #7E5538;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #FEC6A2;
+  --color-on-secondary-container: #49280F;
+
+  --color-tertiary: #914C18;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #FFDBC7;
+  --color-on-tertiary-container: #311300;
+
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  --color-background: #FDF9F1;
+  --color-on-background: #1C1C17;
+  --color-surface: #FDF9F1;
+  --color-surface-dim: #DDDAD2;
+  --color-surface-bright: #FDF9F1;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F7F3EB;
+  --color-surface-container: #F1EDE6;
+  --color-surface-container-high: #ECE8E0;
+  --color-surface-container-highest: #E6E2DA;
+  --color-on-surface: #1C1C17;
+  --color-surface-variant: #DEE4DB;
+  --color-on-surface-variant: #424842;
+  --color-outline: #727971;
+  --color-outline-variant: #C2C8BF;
+  --color-inverse-surface: #31302B;
+  --color-inverse-on-surface: #F4F0E8;
+  --color-inverse-primary: #A9D0AD;
+
+  /* Harmonized project color aliases */
+  --color-yerba-950: #032710;
+  --color-yerba-900: #1B3D24;
+  --color-yerba-800: #2E6F40;
+  --color-yerba-700: #43664A;
   --color-yerba-600: #436746;
   --color-yerba-400: #7da27e;
-  --color-yerba-200: #a9d1a9;
-  --color-yerba-fixed: #c5edc4;
-  --color-yerba-100: #e7efe9;
-  --color-yerba-50: #f3f7f4;
+  --color-yerba-200: #A9D0AD;
+  --color-yerba-fixed: #D3FBD6;
+  --color-yerba-100: #DEE4DB;
+  --color-yerba-50: #F7F3EB;
 
-  --color-cuero-700: #5e402c;
-  --color-cuero-600: #785742;
-  --color-cuero-500: #795842;
-  --color-cuero-100: #ffdcc7;
+  --color-cuero-700: #6E472B;
+  --color-cuero-600: #7E5538;
+  --color-cuero-500: #914C18;
+  --color-cuero-100: #FFDBC7;
 
-  --color-crema: #ffffff;
-  --color-surface: #f9f9f9;
-  --color-surface-low: #f3f3f4;
-  --color-surface-high: #e8e8e8;
-  --color-ink: #1a1c1c;
-  --color-ink-muted: #424841;
-  --color-outline: #727970;
-  --color-outline-variant: #c2c8be;
+  --color-crema: #FDF9F1;
+  --color-surface-low: #F7F3EB;
+  --color-surface-high: #ECE8E0;
+  --color-ink: #1C1C17;
+  --color-ink-muted: #424842;
 
-  --font-sans: "Podkova", Georgia, serif;
+  /* Typography */
+  --font-sans: "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-title: "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: "Podkova", Georgia, serif;
+  --font-headline: "Podkova", Georgia, serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Crisp artisanal border radii */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
 }
 
 html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
-  background-color: #ffffff;
-  color: #1a1c1c;
-  font-family: "Podkova", Georgia, serif;
+  background-color: #FDF9F1;
+  color: #1C1C17;
+  font-family: "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
 }
 
 @layer components {
   .site-body {
-    @apply min-h-screen flex flex-col bg-crema font-sans text-ink antialiased selection:bg-yerba-fixed selection:text-yerba-950;
+    @apply min-h-screen flex flex-col bg-surface font-body text-on-surface antialiased selection:bg-on-primary-container selection:text-primary;
   }
 
   .site-main {
@@ -48,30 +118,30 @@ html {
   }
 
   .section-title {
-    @apply font-display text-2xl font-bold text-yerba-900 sm:text-3xl;
+    @apply font-display text-[26px] leading-[32px] font-semibold tracking-[-0.25px] text-primary sm:text-[34px] sm:leading-[40px];
   }
 
   .section-subtitle {
-    @apply mt-1 text-sm text-ink-muted;
+    @apply mt-1 font-body text-[15px] leading-[22px] tracking-[0.1px] text-on-surface-variant;
   }
 
   .btn-yerba-pill {
-    @apply inline-flex shrink-0 items-center justify-center rounded-full bg-yerba-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-yerba-950;
+    @apply inline-flex shrink-0 items-center justify-center rounded-[4px] bg-primary px-6 py-3 font-label text-sm font-bold text-on-primary transition-colors duration-150 ease-out hover:bg-primary-container;
   }
 
   .alert-warning {
-    @apply rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900;
+    @apply rounded-[6px] border border-brand-amber/40 bg-tertiary-container/60 p-4 text-sm text-on-tertiary-container;
   }
 
   .alert-error {
-    @apply rounded-xl border border-[#ffdad6] bg-[#ffdad6]/60 p-4 text-sm text-[#93000a];
+    @apply rounded-[6px] border border-error/30 bg-error-container/70 p-4 text-sm text-on-error-container;
   }
 
   .empty-box {
-    @apply rounded-2xl border border-outline-variant/60 bg-white p-10 text-center;
+    @apply rounded-[4px] border border-outline-variant bg-surface-container-lowest p-10 text-center;
   }
 
   .empty-box-soft {
-    @apply mt-6 rounded-2xl border border-outline-variant/60 bg-surface p-8 text-center text-sm text-ink-muted;
+    @apply mt-6 rounded-[4px] border border-outline-variant bg-surface-container-low p-8 text-center text-sm text-on-surface-variant;
   }
 }

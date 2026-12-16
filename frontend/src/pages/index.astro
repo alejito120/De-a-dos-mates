@@ -1,18 +1,25 @@
 ---
 import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
-import ProductCard from "../components/ProductCard/ProductCard";
+import FeaturedProductsSection from "../components/FeaturedProductsSection/FeaturedProductsSection";
 import { fetchProducts, type Product } from "../lib/api";
 import "./index.css";
 
+const PAGE_SIZE = 12;
+
 let featuredProducts: Product[] = [];
+let totalProducts = 0;
+let featuredOnly = true;
 let apiOffline = false;
 
 try {
-  const prods = await fetchProducts({ featured: true, limit: 8 });
+  const prods = await fetchProducts({ featured: true, page: 1, limit: PAGE_SIZE });
   featuredProducts = prods.products;
+  totalProducts = prods.pagination.total;
   if (featuredProducts.length === 0) {
-    const fallback = await fetchProducts({ limit: 8 });
+    featuredOnly = false;
+    const fallback = await fetchProducts({ page: 1, limit: PAGE_SIZE });
     featuredProducts = fallback.products;
+    totalProducts = fallback.pagination.total;
   }
 } catch {
   apiOffline = true;
@@ -21,18 +28,34 @@ try {
 
 <BaseLayout title="De a dos mates | Mates, Yerbas, Termos y Bombillas">
   <section class="hero-section">
+    <div class="hero-bg-wrap" aria-hidden="true">
+      <img
+        src="/hero-paisaje.jpg"
+        alt="Paisaje serrano argentino al amanecer"
+        class="hero-bg-img"
+      />
+      <div class="hero-bg-gradient"></div>
+    </div>
+
     <div class="hero-inner">
       <div class="hero-content">
         <h1 class="hero-title">
           Lo bueno se comparte
         </h1>
         <p class="hero-subtitle">
-          Mates artesanales, bombillas de alpaca y acero, termos de gran duración y las mejores
-          yerbas despaladas. Armá tu carrito y envianos tu pedido por WhatsApp en un clic.
+          Acá comienza tu ronda matera. Encontrá mates artesanales, bombillas, yerbas de monte y
+          termos elegidos para durar y acompañar cada charla.
         </p>
         <div class="hero-actions">
-          <a href="/catalogo" class="btn-cuero">Explorar Catálogo</a>
-          <a href="#como-comprar" class="btn-hero-outline">Cómo Comprar</a>
+          <a href="/catalogo" class="btn-cuero">
+            <span>Explorar el catálogo</span>
+            <span class="material-symbols-outlined hero-btn-icon" aria-hidden="true">
+              arrow_forward
+            </span>
+          </a>
+          <a href="/tips-curado" class="btn-hero-outline">
+            Cómo curar tu mate
+          </a>
         </div>
       </div>
 
@@ -63,11 +86,12 @@ try {
     </div>
 
     {featuredProducts.length > 0 ? (
-      <div class="products-grid">
-        {featuredProducts.map((product) => (
-          <ProductCard product={product} client:load />
-        ))}
-      </div>
+      <FeaturedProductsSection
+        initialProducts={featuredProducts}
+        initialTotal={totalProducts}
+        featuredOnly={featuredOnly}
+        client:load
+      />
     ) : (
       <div class="empty-box-soft">
         Todavía no hay productos cargados. Podés crearlos desde{" "}

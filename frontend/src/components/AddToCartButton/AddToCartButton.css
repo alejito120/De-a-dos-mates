@@ -2,15 +2,23 @@
 
 @layer components {
   .add-cart-unavailable {
-    @apply w-full rounded-xl bg-surface-high px-4 py-2.5 text-center text-sm font-semibold text-outline cursor-not-allowed;
+    @apply inline-flex shrink-0 items-center justify-center rounded-[4px] border border-outline-variant bg-surface-container px-2.5 py-1.5 font-label text-[11px] font-bold tracking-[0.3px] text-outline cursor-not-allowed;
   }
 
   .add-cart-unavailable-full {
-    @apply w-full rounded-xl bg-surface-high px-6 py-3.5 text-center text-base font-bold text-outline cursor-not-allowed;
+    @apply w-full rounded-[4px] border border-outline-variant bg-surface-container px-6 py-3.5 text-center font-label text-sm font-bold text-outline cursor-not-allowed;
   }
 
   .add-cart-btn-compact {
-    @apply w-full rounded-xl bg-yerba-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-yerba-950 cursor-pointer;
+    @apply inline-flex shrink-0 items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-primary text-on-primary hover:bg-primary-container transition-colors duration-150 ease-out cursor-pointer;
+  }
+
+  .add-cart-icon {
+    @apply text-[14px] leading-none;
+  }
+
+  .add-cart-label {
+    @apply font-label text-[11px] leading-[14px] font-bold tracking-[0.3px];
   }
 
   .add-cart-row {
@@ -18,18 +26,18 @@
   }
 
   .add-cart-qty-box {
-    @apply inline-flex items-center justify-between rounded-xl border border-stone-300 bg-white px-2 py-1;
+    @apply inline-flex items-center justify-between rounded-[4px] border border-outline-variant bg-surface-container-lowest px-2 py-1;
   }
 
   .add-cart-qty-btn {
-    @apply px-3 py-1.5 text-lg font-bold text-stone-700 hover:text-yerba-800 cursor-pointer;
+    @apply px-3 py-1.5 text-lg font-bold text-on-surface-variant hover:text-primary transition-colors duration-150 cursor-pointer;
   }
 
   .add-cart-qty-val {
-    @apply min-w-10 text-center text-base font-bold;
+    @apply min-w-10 text-center font-mono text-base font-medium tabular-nums text-on-surface;
   }
 
   .add-cart-btn-full {
-    @apply flex-1 rounded-xl bg-yerba-900 px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-yerba-950 cursor-pointer;
+    @apply inline-flex flex-1 items-center justify-center gap-2 rounded-[4px] bg-primary px-6 py-3.5 font-label text-sm font-bold tracking-[0.25px] text-on-primary transition-colors duration-150 ease-out hover:bg-primary-container cursor-pointer;
   }
 }

@@ -2,6 +2,6 @@
 
 @layer components {
   .admin-body {
-    @apply bg-crema font-sans text-stone-900 antialiased;
+    @apply bg-surface font-body text-on-surface antialiased;
   }
 }

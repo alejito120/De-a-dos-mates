@@ -12,6 +12,11 @@ const envSchema = z.object({
   DEFAULT_WHATSAPP_PHONE: z.string().default("5493413633233"),
   STORE_NAME: z.string().default("De a dos mates"),
   UPLOAD_DIR: z.string().default(path.resolve(process.cwd(), "uploads")),
+  SMTP_HOST: z.string().optional().default(""),
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_USER: z.string().optional().default(""),
+  SMTP_PASS: z.string().optional().default(""),
+  SMTP_FROM: z.string().optional().default(""),
 });
 
 const parsed = envSchema.safeParse(process.env);

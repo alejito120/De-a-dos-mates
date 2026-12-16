@@ -42,7 +42,34 @@ const schema = product?.category?.attributeSchema ?? [];
       </div>
     ) : (
       <div class="product-detail-grid">
-        <div class="product-gallery-col">
+        <div
+          class={`product-gallery-col ${
+            product.images.length > 1 ? "product-gallery-with-thumbs" : ""
+          }`}
+        >
+          {product.images.length > 1 && (
+            <div class="product-thumbs-col" role="group" aria-label="Galería de imágenes">
+              {product.images.map((img, idx) => {
+                const isActive = primaryImage ? img.id === primaryImage.id : idx === 0;
+                return (
+                  <button
+                    type="button"
+                    data-thumb-url={resolveAssetUrl(img.url)}
+                    aria-label={`Ver imagen ${idx + 1} de ${product.name}`}
+                    aria-pressed={isActive ? "true" : "false"}
+                    class={`product-thumb-btn ${isActive ? "product-thumb-active" : ""}`}
+                  >
+                    <img
+                      src={resolveAssetUrl(img.url)}
+                      alt={img.altText || product.name}
+                      class="product-main-image"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div class="product-main-image-box">
             {primaryImage ? (
               <img
@@ -55,45 +82,10 @@ const schema = product?.category?.attributeSchema ?? [];
               <div class="product-main-placeholder">🧉</div>
             )}
           </div>
-
-          {product.images.length > 1 && (
-            <div class="product-thumbs-grid">
-              {product.images.map((img) => (
-                <button
-                  type="button"
-                  data-thumb-url={resolveAssetUrl(img.url)}
-                  class="product-thumb-btn"
-                  onclick="document.getElementById('main-product-image').src = this.dataset.thumbUrl"
-                >
-                  <img
-                    src={resolveAssetUrl(img.url)}
-                    alt={img.altText || product.name}
-                    class="product-main-image"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         <div class="product-info-col">
-          <div>
-            <div class="product-meta-row">
-              {product.category && (
-                <a
-                  href={`/catalogo?categoria=${product.category.slug}`}
-                  class="product-cat-badge"
-                >
-                  {product.category.name}
-                </a>
-              )}
-              <span class={product.isAvailable ? "status-pill-ok" : "status-pill-off"}>
-                {product.isAvailable ? "En stock" : "Sin stock"}
-              </span>
-            </div>
-
-            <h1 class="product-detail-title">{product.name}</h1>
-          </div>
+          <h1 class="product-detail-title">{product.name}</h1>
 
           <div class="product-detail-price-row">
             <span class="product-detail-price">{formatPriceArs(product.price)}</span>
@@ -137,3 +129,25 @@ const schema = product?.category?.attributeSchema ?? [];
     )}
   </div>
 </BaseLayout>
+
+<script>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const btn = target.closest<HTMLButtonElement>(".product-thumb-btn");
+    if (!btn) return;
+
+    const mainImg = document.getElementById("main-product-image") as HTMLImageElement | null;
+    const url = btn.dataset.thumbUrl;
+    if (mainImg && url) {
+      mainImg.src = url;
+    }
+
+    document.querySelectorAll<HTMLButtonElement>(".product-thumb-btn").forEach((el) => {
+      el.classList.remove("product-thumb-active");
+      el.setAttribute("aria-pressed", "false");
+    });
+    btn.classList.add("product-thumb-active");
+    btn.setAttribute("aria-pressed", "true");
+  });
+</script>

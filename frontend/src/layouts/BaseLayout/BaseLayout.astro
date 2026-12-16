@@ -47,14 +47,118 @@ const navItems = [
     <title>{title}</title>
     <ClientRouter />
     <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="preload" as="image" href="/logo-letras-verde.png" />
+    <link rel="preload" as="image" href="/logo-letras-blanco.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Podkova:wght@400..700&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
       rel="stylesheet"
     />
   </head>
   <body class="site-body">
+    <div
+      id="site-preloader"
+      class="site-preloader"
+      transition:persist="site-preloader"
+      aria-hidden="true"
+    >
+      <div class="site-preloader-layer site-preloader-light">
+        <img
+          id="site-preloader-logo-green"
+          src="/logo-letras-verde.png"
+          alt="De a dos mates"
+          decoding="sync"
+          fetchpriority="high"
+          class="site-preloader-logo"
+        />
+      </div>
+      <div class="site-preloader-layer site-preloader-green">
+        <img
+          id="site-preloader-logo-white"
+          src="/logo-letras-blanco.png"
+          alt=""
+          decoding="sync"
+          fetchpriority="high"
+          class="site-preloader-logo"
+        />
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const preloader = document.getElementById("site-preloader");
+        if (!preloader || preloader.dataset.started === "true") return;
+        preloader.dataset.started = "true";
+        document.documentElement.style.overflow = "hidden";
+
+        const minDelayMs = 1000;
+        const maxWaitMs = 4500;
+
+        const waitForWindowLoad = new Promise((resolve) => {
+          if (document.readyState === "complete") {
+            resolve();
+          } else {
+            window.addEventListener("load", () => resolve(), { once: true });
+          }
+        });
+
+        const waitForImg = (img) => {
+          if (!img) return Promise.resolve();
+          if (img.complete) {
+            return typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve();
+          }
+          return new Promise((resolve) => {
+            img.addEventListener("load", () => resolve(), { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+          });
+        };
+
+        const waitForVisibleProductImages = () => {
+          const imgs = Array.from(
+            document.querySelectorAll(
+              ".products-grid img, .catalog-grid img, .product-main-image-box img"
+            )
+          ).filter((img) => {
+            const rect = img.getBoundingClientRect();
+            return rect.top < window.innerHeight * 1.25;
+          });
+          return Promise.all(imgs.map(waitForImg));
+        };
+
+        const logoGreen = document.getElementById("site-preloader-logo-green");
+        const logoWhite = document.getElementById("site-preloader-logo-white");
+
+        const minTimer = new Promise((resolve) => setTimeout(resolve, minDelayMs));
+        const maxTimer = new Promise((resolve) => setTimeout(resolve, maxWaitMs));
+
+        const contentReady = waitForWindowLoad.then(() =>
+          Promise.all([waitForImg(logoGreen), waitForImg(logoWhite), waitForVisibleProductImages()])
+        );
+
+        Promise.all([minTimer, Promise.race([contentReady, maxTimer])]).then(() => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              preloader.classList.add("is-wiping");
+
+              setTimeout(() => {
+                document.documentElement.style.overflow = "";
+                preloader.classList.add("is-fading");
+
+                setTimeout(() => {
+                  preloader.classList.add("is-done");
+                }, 430);
+              }, 720);
+            });
+          });
+        });
+      })();
+    </script>
+
     <header class="site-header" transition:name="site-header" transition:animate="none">
       <div class="site-header-inner">
         <a href="/" class="site-logo-link" aria-label={settings.storeName}>

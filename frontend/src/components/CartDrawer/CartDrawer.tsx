@@ -118,10 +118,12 @@ export default function CartDrawer() {
         <div className="cart-drawer-body">
           {step === "cart" && items.length === 0 && (
             <div className="cart-empty">
-              <div className="cart-empty-icon">🧉</div>
-              <p className="cart-empty-title">Tu carrito está vacío</p>
+              <div className="cart-empty-icon">
+                <img src="/logo.png" alt="De a dos mates" className="cart-empty-logo" />
+              </div>
+              <p className="cart-empty-title">Tu carrito todavía está vacío</p>
               <p className="cart-empty-text">
-                Explorá mates, yerbas, termos y bombillas para armar tu pedido.
+                Elegí un mate, yerba, termo o bombilla para empezar la ronda.
               </p>
               <a href="/catalogo" onClick={handleClose} className="cart-empty-cta">
                 Ver catálogo
@@ -140,7 +142,9 @@ export default function CartDrawer() {
                       className="cart-item-img"
                     />
                   ) : (
-                    <div className="cart-item-placeholder">🧉</div>
+                    <div className="cart-item-placeholder">
+                      <img src="/logo.png" alt={item.name} className="cart-item-placeholder-logo" />
+                    </div>
                   )}
 
                   <div className="cart-item-info">

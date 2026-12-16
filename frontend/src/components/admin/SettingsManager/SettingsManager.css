@@ -5,19 +5,31 @@
     @apply grid gap-6 lg:grid-cols-2;
   }
 
+  .settings-card-full {
+    @apply lg:col-span-2;
+  }
+
+  .settings-pwd-grid {
+    @apply grid gap-4 md:grid-cols-3;
+  }
+
   .settings-heading {
-    @apply text-lg font-bold text-yerba-900;
+    @apply font-display text-xl font-semibold text-primary;
   }
 
   .settings-desc {
-    @apply text-xs text-stone-500;
+    @apply font-body text-xs text-on-surface-variant;
   }
 
   .settings-hint {
-    @apply mt-1 text-[11px] text-stone-400;
+    @apply mt-1 font-body text-[11px] text-outline;
   }
 
   .settings-feedback {
-    @apply text-sm font-semibold text-yerba-800;
+    @apply font-label text-sm font-bold text-success;
+  }
+
+  .settings-error {
+    @apply font-label text-sm font-bold text-error;
   }
 }

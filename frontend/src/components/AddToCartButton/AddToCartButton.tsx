@@ -48,7 +48,10 @@ export default function AddToCartButton({
   if (compact) {
     return (
       <button type="button" onClick={handleAdd} className="add-cart-btn-compact">
-        {added ? "¡Agregado!" : "Agregar al carrito"}
+        <span className="material-symbols-outlined add-cart-icon" aria-hidden="true">
+          {added ? "check" : "add"}
+        </span>
+        <span className="add-cart-label">{added ? "Agregado" : "Agregar"}</span>
       </button>
     );
   }
@@ -76,7 +79,10 @@ export default function AddToCartButton({
       </div>
 
       <button type="button" onClick={handleAdd} className="add-cart-btn-full">
-        {added ? "¡Agregado al carrito!" : "Agregar al carrito"}
+        <span className="material-symbols-outlined add-cart-icon" aria-hidden="true">
+          {added ? "check" : "add"}
+        </span>
+        <span>{added ? "¡Agregado al carrito!" : "Agregar al carrito"}</span>
       </button>
     </div>
   );
