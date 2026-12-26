@@ -8,11 +8,72 @@ import { uploadProductImages } from "../middlewares/upload.js";
 import { deleteStoredImage, uploadProductImage } from "../lib/storage.js";
 import {
   parseAttributeSchemaJson,
-  parseProductAttributesJson,
   validateAttributesAgainstSchema,
 } from "../schemas/attributeSchema.js";
 import { ensureUniqueSlug } from "../lib/slug.js";
 import { serializeProduct } from "../lib/serializers.js";
+import { getStoreCache } from "../lib/cache.js";
+import { env } from "../config/env.js";
+import { loadActiveCategories } from "./categories.routes.js";
+
+type SerializedProduct = ReturnType<typeof serializeProduct>;
+
+interface ProductsSnapshot {
+  allList: SerializedProduct[];
+  activeList: SerializedProduct[];
+  bySlug: Map<string, SerializedProduct>;
+}
+
+export async function loadActiveProductsSnapshot(
+  db: PrismaClient
+): Promise<ProductsSnapshot> {
+  const cache = getStoreCache(db);
+  return cache.getOrLoad("products:all", async () => {
+    const raw = await db.product.findMany({
+      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      include: {
+        category: {
+          select: { id: true, name: true, slug: true, attributeSchema: true },
+        },
+        images: {
+          orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }],
+        },
+      },
+    });
+    const allList = raw.map(serializeProduct);
+    const activeList = allList.filter((p) => p.isActive);
+    const bySlug = new Map(allList.map((p) => [p.slug, p]));
+    return { allList, activeList, bySlug };
+  });
+}
+
+function invalidateCatalogCache(db: PrismaClient, includeCategories = false): void {
+  const cache = getStoreCache(db);
+  cache.invalidatePrefix("products:");
+  if (includeCategories) {
+    cache.invalidatePrefix("categories:");
+  }
+  if (env.NODE_ENV !== "test") {
+    void loadActiveProductsSnapshot(db).catch(() => {});
+    if (includeCategories) {
+      void loadActiveCategories(db).catch(() => {});
+    }
+  }
+}
+
+const productStatusPatchSchema = z
+  .object({
+    isAvailable: z.boolean().optional(),
+    isActive: z.boolean().optional(),
+    isFeatured: z.boolean().optional(),
+  })
+  .refine(
+    (d) =>
+      d.isAvailable !== undefined ||
+      d.isActive !== undefined ||
+      d.isFeatured !== undefined,
+    { message: "Enviá al menos un campo de estado para actualizar" }
+  );
 
 const productPayloadSchema = z.object({
   categoryId: z.coerce.number().int().positive("Seleccioná una categoría"),
@@ -57,80 +118,52 @@ export function createProductsRouter(db: PrismaClient): Router {
         }
       }
 
-      const orderBy =
-        sort === "price_asc"
-          ? [{ price: "asc" as const }]
-          : sort === "price_desc"
-            ? [{ price: "desc" as const }]
-            : sort === "name_asc"
-              ? [{ name: "asc" as const }]
-              : [{ isFeatured: "desc" as const }, { createdAt: "desc" as const }];
+      const snapshot = await loadActiveProductsSnapshot(db);
+      const sourceList = includeInactive ? snapshot.allList : snapshot.activeList;
+      const searchLower = search.toLowerCase();
 
-      const where = {
-        ...(includeInactive ? {} : { isActive: true }),
-        ...(featuredOnly ? { isFeatured: true } : {}),
-        ...(availableOnly ? { isAvailable: true } : {}),
-        ...(categorySlug ? { category: { slug: categorySlug } } : {}),
-        ...(minPrice !== null || maxPrice !== null
-          ? {
-              price: {
-                ...(minPrice !== null ? { gte: minPrice } : {}),
-                ...(maxPrice !== null ? { lte: maxPrice } : {}),
-              },
+      const filtered = sourceList.filter((prod) => {
+        if (featuredOnly && !prod.isFeatured) return false;
+        if (availableOnly && !prod.isAvailable) return false;
+        if (categorySlug && prod.category?.slug !== categorySlug) return false;
+        if (minPrice !== null && prod.price < minPrice) return false;
+        if (maxPrice !== null && prod.price > maxPrice) return false;
+        if (searchLower) {
+          const inName = prod.name.toLowerCase().includes(searchLower);
+          const inDesc = (prod.description ?? "").toLowerCase().includes(searchLower);
+          const inSku = (prod.sku ?? "").toLowerCase().includes(searchLower);
+          if (!inName && !inDesc && !inSku) return false;
+        }
+        if (attrFilters.length > 0) {
+          return attrFilters.every(([attrKey, expected]) => {
+            const actual = prod.attributes[attrKey];
+            if (actual === undefined || actual === null) return false;
+            if (typeof actual === "boolean") {
+              return String(actual) === expected.toLowerCase();
             }
-          : {}),
-        ...(search
-          ? {
-              OR: [
-                { name: { contains: search } },
-                { description: { contains: search } },
-                { sku: { contains: search } },
-              ],
-            }
-          : {}),
-      };
-
-      const rawProducts = await db.product.findMany({
-        where,
-        orderBy,
-        include: {
-          category: {
-            select: { id: true, name: true, slug: true, attributeSchema: true },
-          },
-          images: {
-            orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }],
-          },
-        },
+            return String(actual).toLowerCase() === expected.toLowerCase();
+          });
+        }
+        return true;
       });
 
-      const filtered =
-        attrFilters.length === 0
-          ? rawProducts
-          : rawProducts.filter((prod) => {
-              const attrs = parseProductAttributesJson(prod.attributes);
-              return attrFilters.every(([attrKey, expected]) => {
-                const actual = attrs[attrKey];
-                if (actual === undefined || actual === null) return false;
-                if (typeof actual === "boolean") {
-                  return String(actual) === expected.toLowerCase();
-                }
-                return String(actual).toLowerCase() === expected.toLowerCase();
-              });
-            });
+      const sorted =
+        sort === "price_asc"
+          ? [...filtered].sort((a, b) => a.price - b.price)
+          : sort === "price_desc"
+            ? [...filtered].sort((a, b) => b.price - a.price)
+            : sort === "name_asc"
+              ? [...filtered].sort((a, b) => a.name.localeCompare(b.name, "es"))
+              : filtered;
 
-      const total = filtered.length;
+      const total = sorted.length;
       const totalPages = Math.max(1, Math.ceil(total / limit));
       const offset = (page - 1) * limit;
-      const paginated = filtered.slice(offset, offset + limit).map(serializeProduct);
+      const paginated = sorted.slice(offset, offset + limit);
 
       res.json({
         products: paginated,
-        pagination: {
-          page,
-          limit,
-          total,
-          totalPages,
-        },
+        pagination: { page, limit, total, totalPages },
       });
     })
   );
@@ -139,23 +172,13 @@ export function createProductsRouter(db: PrismaClient): Router {
     "/:slug",
     asyncHandler(async (req, res) => {
       const slug = String(req.params.slug);
-      const product = await db.product.findUnique({
-        where: { slug },
-        include: {
-          category: {
-            select: { id: true, name: true, slug: true, attributeSchema: true },
-          },
-          images: {
-            orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }],
-          },
-        },
-      });
-
-      if (!product || (!product.isActive && !hasValidAdminToken(req))) {
-        throw new HttpError(404, "Producto no encontrado");
+      const snapshot = await loadActiveProductsSnapshot(db);
+      const cached = snapshot.bySlug.get(slug);
+      if (cached && (cached.isActive || hasValidAdminToken(req))) {
+        res.json({ product: cached });
+        return;
       }
-
-      res.json({ product: serializeProduct(product) });
+      throw new HttpError(404, "Producto no encontrado");
     })
   );
 
@@ -209,6 +232,7 @@ export function createProductsRouter(db: PrismaClient): Router {
         },
       });
 
+      invalidateCatalogCache(db, true);
       res.status(201).json({ product: serializeProduct(created) });
     })
   );
@@ -272,7 +296,52 @@ export function createProductsRouter(db: PrismaClient): Router {
         },
       });
 
+      invalidateCatalogCache(db, true);
       res.json({ product: serializeProduct(updated) });
+    })
+  );
+
+  router.patch(
+    "/:id/status",
+    requireAdmin,
+    asyncHandler(async (req, res) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        throw new HttpError(400, "ID de producto inválido");
+      }
+
+      const patch = productStatusPatchSchema.parse(req.body);
+
+      try {
+        const updated = await db.product.update({
+          where: { id },
+          data: {
+            ...(patch.isAvailable !== undefined ? { isAvailable: patch.isAvailable } : {}),
+            ...(patch.isActive !== undefined ? { isActive: patch.isActive } : {}),
+            ...(patch.isFeatured !== undefined ? { isFeatured: patch.isFeatured } : {}),
+          },
+          select: {
+            id: true,
+            isAvailable: true,
+            isActive: true,
+            isFeatured: true,
+            updatedAt: true,
+          },
+        });
+
+        invalidateCatalogCache(db);
+        res.json({ product: updated });
+      } catch (err) {
+        if (
+          typeof err === "object" &&
+          err !== null &&
+          "code" in err &&
+          (err as { code?: string }).code === "P2025"
+        ) {
+          throw new HttpError(404, "Producto no encontrado");
+        }
+        throw err;
+      }
     })
   );
 
@@ -299,6 +368,7 @@ export function createProductsRouter(db: PrismaClient): Router {
         await deleteStoredImage(img.url);
       }
 
+      invalidateCatalogCache(db, true);
       res.json({ message: "Producto eliminado correctamente" });
     })
   );
@@ -378,6 +448,7 @@ export function createProductsRouter(db: PrismaClient): Router {
         throw err;
       }
 
+      invalidateCatalogCache(db);
       res.status(201).json({ images: createdImages });
     })
   );
@@ -418,6 +489,7 @@ export function createProductsRouter(db: PrismaClient): Router {
         }
       }
 
+      invalidateCatalogCache(db);
       res.json({ message: "Imagen eliminada" });
     })
   );
@@ -447,6 +519,7 @@ export function createProductsRouter(db: PrismaClient): Router {
         data: { isPrimary: true },
       });
 
+      invalidateCatalogCache(db);
       res.json({ image: updated });
     })
   );

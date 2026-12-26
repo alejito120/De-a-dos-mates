@@ -5,6 +5,7 @@ import {
   adminDeleteProductImage,
   adminSetPrimaryImage,
   adminUpdateProduct,
+  adminUpdateProductStatus,
   adminUploadProductImages,
   formatAttributeValue,
   formatPriceArs,
@@ -19,6 +20,11 @@ interface Props {
   products: Product[];
   categories: Category[];
   onRefresh: () => Promise<void>;
+  onPatchProduct: (
+    id: number,
+    patch: Partial<Pick<Product, "isAvailable" | "isActive" | "isFeatured">>
+  ) => void;
+  onRemoveProduct: (id: number) => void;
 }
 
 interface PendingImage {
@@ -61,7 +67,13 @@ function buildDefaultAttributes(
   return result;
 }
 
-export default function ProductsManager({ products, categories, onRefresh }: Props) {
+export default function ProductsManager({
+  products,
+  categories,
+  onRefresh,
+  onPatchProduct,
+  onRemoveProduct,
+}: Props) {
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState<string>("");
   const [visibleCount, setVisibleCount] = useState(ADMIN_PAGE_SIZE);
@@ -285,50 +297,49 @@ export default function ProductsManager({ products, categories, onRefresh }: Pro
     if (!window.confirm(`¿Eliminar "${product.name}"? Esta acción no afecta pedidos anteriores.`)) {
       return;
     }
+    onRemoveProduct(product.id);
     try {
       await adminDeleteProduct(product.id);
-      await onRefresh();
     } catch (err) {
+      await onRefresh();
       alert(err instanceof Error ? err.message : "No se pudo eliminar el producto");
     }
   };
 
   const handleToggleAvailable = async (product: Product) => {
+    const prevValue = product.isAvailable;
+    const nextValue = !prevValue;
+    onPatchProduct(product.id, { isAvailable: nextValue });
+    setFormState((prev) =>
+      prev && prev.id === product.id ? { ...prev, isAvailable: nextValue } : prev
+    );
+
     try {
-      await adminUpdateProduct(product.id, {
-        categoryId: product.categoryId,
-        name: product.name,
-        sku: product.sku,
-        description: product.description,
-        price: product.price,
-        compareAtPrice: product.compareAtPrice,
-        attributes: product.attributes,
-        isAvailable: !product.isAvailable,
-        isFeatured: product.isFeatured,
-        isActive: product.isActive,
-      });
-      await onRefresh();
+      await adminUpdateProductStatus(product.id, { isAvailable: nextValue });
     } catch (err) {
+      onPatchProduct(product.id, { isAvailable: prevValue });
+      setFormState((prev) =>
+        prev && prev.id === product.id ? { ...prev, isAvailable: prevValue } : prev
+      );
       alert(err instanceof Error ? err.message : "Error actualizando stock");
     }
   };
 
   const handleToggleActive = async (product: Product) => {
+    const prevValue = product.isActive;
+    const nextValue = !prevValue;
+    onPatchProduct(product.id, { isActive: nextValue });
+    setFormState((prev) =>
+      prev && prev.id === product.id ? { ...prev, isActive: nextValue } : prev
+    );
+
     try {
-      await adminUpdateProduct(product.id, {
-        categoryId: product.categoryId,
-        name: product.name,
-        sku: product.sku,
-        description: product.description,
-        price: product.price,
-        compareAtPrice: product.compareAtPrice,
-        attributes: product.attributes,
-        isAvailable: product.isAvailable,
-        isFeatured: product.isFeatured,
-        isActive: !product.isActive,
-      });
-      await onRefresh();
+      await adminUpdateProductStatus(product.id, { isActive: nextValue });
     } catch (err) {
+      onPatchProduct(product.id, { isActive: prevValue });
+      setFormState((prev) =>
+        prev && prev.id === product.id ? { ...prev, isActive: prevValue } : prev
+      );
       alert(err instanceof Error ? err.message : "Error actualizando visibilidad");
     }
   };

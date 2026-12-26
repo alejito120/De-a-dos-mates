@@ -49,10 +49,9 @@ export default function AdminApp() {
       return;
     }
 
-    adminMe()
-      .then(async (res) => {
+    Promise.all([adminMe(), loadCatalogData()])
+      .then(([res]) => {
         setAdminUser(res.admin);
-        await loadCatalogData();
       })
       .catch(() => {
         setAdminToken(null);
@@ -61,6 +60,17 @@ export default function AdminApp() {
         setCheckingAuth(false);
       });
   }, []);
+
+  const handlePatchProduct = (
+    id: number,
+    patch: Partial<Pick<Product, "isAvailable" | "isActive" | "isFeatured">>
+  ) => {
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  };
+
+  const handleRemoveProduct = (id: number) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  };
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -193,6 +203,8 @@ export default function AdminApp() {
             products={products}
             categories={categories}
             onRefresh={loadCatalogData}
+            onPatchProduct={handlePatchProduct}
+            onRemoveProduct={handleRemoveProduct}
           />
         )}
         {activeTab === "settings" && <SettingsManager />}

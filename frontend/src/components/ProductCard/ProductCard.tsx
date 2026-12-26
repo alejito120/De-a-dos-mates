@@ -26,12 +26,17 @@ export default function ProductCard({ product }: Props) {
     >
       <div className="product-card-top">
         <div className="product-card-media">
-          <a href={`/productos/${product.slug}`} className="product-card-media-link">
+          <a
+            href={`/productos/${product.slug}`}
+            data-astro-prefetch="hover"
+            className="product-card-media-link"
+          >
             {activeImage ? (
               <img
                 src={resolveAssetUrl(activeImage.url)}
                 alt={activeImage.altText || product.name}
                 loading="lazy"
+                decoding="async"
                 className="product-card-img"
               />
             ) : (
@@ -58,6 +63,7 @@ export default function ProductCard({ product }: Props) {
                       src={resolveAssetUrl(img.url)}
                       alt=""
                       loading="lazy"
+                      decoding="async"
                       className="product-card-thumb-img"
                     />
                   </button>
@@ -73,7 +79,11 @@ export default function ProductCard({ product }: Props) {
           </span>
 
           <h3 className="product-card-title">
-            <a href={`/productos/${product.slug}`} className="product-card-title-link">
+            <a
+              href={`/productos/${product.slug}`}
+              data-astro-prefetch="hover"
+              className="product-card-title-link"
+            >
               {product.name}
             </a>
           </h3>

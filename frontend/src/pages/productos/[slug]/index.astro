@@ -3,17 +3,25 @@ import BaseLayout from "../../../layouts/BaseLayout/BaseLayout.astro";
 import AddToCartButton from "../../../components/AddToCartButton/AddToCartButton";
 import {
   fetchProductBySlug,
+  fetchPublicSettings,
   formatAttributeValue,
   formatPriceArs,
   resolveAssetUrl,
   type Product,
+  type StoreSettings,
 } from "../../../lib/api";
 import "./[slug].css";
 
 const { slug } = Astro.params;
 let product: Product | null = null;
+let initialSettings: StoreSettings | undefined;
 try {
-  product = slug ? await fetchProductBySlug(slug) : null;
+  const [prod, settings] = await Promise.all([
+    slug ? fetchProductBySlug(slug) : Promise.resolve(null),
+    fetchPublicSettings().catch(() => undefined),
+  ]);
+  product = prod;
+  initialSettings = settings;
 } catch {
   product = null;
 }
@@ -28,6 +36,7 @@ const schema = product?.category?.attributeSchema ?? [];
 
 <BaseLayout
   title={product ? `${product.name} | De a dos mates` : "Producto no encontrado | De a dos mates"}
+  initialSettings={initialSettings}
 >
   <div class="product-detail-container">
     <a href="/catalogo" class="back-link">← Volver al catálogo</a>

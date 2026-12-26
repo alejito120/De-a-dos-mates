@@ -269,6 +269,19 @@ export async function adminUpdateProduct(id: number, payload: Record<string, unk
   });
 }
 
+export async function adminUpdateProductStatus(
+  id: number,
+  patch: { isAvailable?: boolean; isActive?: boolean; isFeatured?: boolean }
+) {
+  return apiRequest<{
+    product: Pick<Product, "id" | "isAvailable" | "isActive" | "isFeatured">;
+  }>(`/api/products/${id}/status`, {
+    method: "PATCH",
+    auth: true,
+    body: JSON.stringify(patch),
+  });
+}
+
 export async function adminDeleteProduct(id: number) {
   return apiRequest<{ message: string }>(`/api/products/${id}`, {
     method: "DELETE",

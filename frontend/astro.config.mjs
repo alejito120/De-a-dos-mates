@@ -5,6 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   output: "server",
+  prefetch: {
+    defaultStrategy: "hover",
+  },
   adapter: node({
     mode: "standalone",
   }),

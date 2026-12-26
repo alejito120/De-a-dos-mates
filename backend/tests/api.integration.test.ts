@@ -298,4 +298,85 @@ describe("API integration", () => {
     expect(res.status).toBe(200);
     expect(res.body.image.isPrimary).toBe(true);
   });
+
+  it("caches public product listings and invalidates cache immediately on admin update", async () => {
+    const mockDb = createMockPrisma();
+    const app = createApp(mockDb);
+    const token = signAdminToken({ userId: 1, email: "admin@deadosmates.com", role: "ADMIN" });
+
+    const firstGet = await request(app).get("/api/products");
+    const secondGet = await request(app).get("/api/products?category=yerbas");
+
+    expect(firstGet.status).toBe(200);
+    expect(secondGet.status).toBe(200);
+    expect((mockDb.product.findMany as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1);
+
+    (mockDb.product.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: 10,
+      categoryId: 1,
+      name: "Yerba Baldo 1kg Despalada",
+      slug: "yerba-baldo-1kg-despalada",
+      sku: "YER-BAL-1KG",
+      description: "Yerba despalada",
+      price: 11200,
+      compareAtPrice: null,
+      attributes: JSON.stringify({ marca: "Baldo", tipoPalo: "Despalada" }),
+      isAvailable: true,
+      isFeatured: true,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    mockDb.product.update = vi.fn().mockImplementation(async ({ where, data }) => ({
+      id: where.id,
+      ...data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      category: { id: 1, name: "Yerbas", slug: "yerbas", attributeSchema: "[]" },
+      images: [],
+    }));
+
+    const putRes = await request(app)
+      .put("/api/products/10")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        categoryId: 1,
+        name: "Yerba Baldo Actualizada",
+        price: 13000,
+        attributes: { marca: "Baldo", tipoPalo: "Despalada" },
+      });
+    expect(putRes.status).toBe(200);
+
+    const thirdGet = await request(app).get("/api/products");
+    expect(thirdGet.status).toBe(200);
+    expect((mockDb.product.findMany as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
+  });
+
+  it("toggles product status via lightweight PATCH /:id/status and invalidates cache", async () => {
+    const mockDb = createMockPrisma();
+    mockDb.product.update = vi.fn().mockImplementation(async ({ where, data }) => ({
+      id: where.id,
+      isAvailable: data.isAvailable ?? true,
+      isActive: data.isActive ?? true,
+      isFeatured: data.isFeatured ?? true,
+      updatedAt: new Date(),
+    }));
+
+    const app = createApp(mockDb);
+    const token = signAdminToken({ userId: 1, email: "admin@deadosmates.com", role: "ADMIN" });
+
+    await request(app).get("/api/products");
+    expect((mockDb.product.findMany as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1);
+
+    const patchRes = await request(app)
+      .patch("/api/products/10/status")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ isAvailable: false });
+
+    expect(patchRes.status).toBe(200);
+    expect(patchRes.body.product.isAvailable).toBe(false);
+
+    await request(app).get("/api/products");
+    expect((mockDb.product.findMany as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2);
+  });
 });

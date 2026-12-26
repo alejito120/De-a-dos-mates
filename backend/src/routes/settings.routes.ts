@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
 import { env } from "../config/env.js";
+import { getStoreCache } from "../lib/cache.js";
 import { asyncHandler } from "../middlewares/errorHandler.js";
 import { requireAdmin } from "../middlewares/auth.js";
 import { normalizeWhatsAppPhone } from "../services/whatsapp.service.js";
@@ -19,14 +20,17 @@ export async function getStoreSettingsMap(db: PrismaClient): Promise<{
   whatsappSalesPhone: string;
   storeName: string;
 }> {
-  const rows = await db.storeSetting.findMany({
-    where: { key: { in: ["whatsapp_sales_phone", "store_name"] } },
+  const cache = getStoreCache(db);
+  return cache.getOrLoad("settings:public", async () => {
+    const rows = await db.storeSetting.findMany({
+      where: { key: { in: ["whatsapp_sales_phone", "store_name"] } },
+    });
+    const map = new Map(rows.map((r) => [r.key, r.value]));
+    return {
+      whatsappSalesPhone: map.get("whatsapp_sales_phone") || env.DEFAULT_WHATSAPP_PHONE,
+      storeName: map.get("store_name") || env.STORE_NAME,
+    };
   });
-  const map = new Map(rows.map((r) => [r.key, r.value]));
-  return {
-    whatsappSalesPhone: map.get("whatsapp_sales_phone") || env.DEFAULT_WHATSAPP_PHONE,
-    storeName: map.get("store_name") || env.STORE_NAME,
-  };
 }
 
 export function createSettingsRouter(db: PrismaClient): Router {
@@ -67,6 +71,8 @@ export function createSettingsRouter(db: PrismaClient): Router {
         update: { value: data.storeName },
         create: { key: "store_name", value: data.storeName },
       });
+
+      getStoreCache(db).invalidatePrefix("settings:");
 
       res.json({
         whatsappSalesPhone: cleanPhone,

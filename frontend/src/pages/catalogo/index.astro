@@ -1,7 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout/BaseLayout.astro";
 import CatalogExplorer from "../../components/CatalogExplorer/CatalogExplorer";
-import { fetchCategories, fetchProducts, type Category, type Product } from "../../lib/api";
+import {
+  fetchCategories,
+  fetchProducts,
+  fetchPublicSettings,
+  type Category,
+  type Product,
+  type StoreSettings,
+} from "../../lib/api";
 import "./catalogo.css";
 
 const PAGE_SIZE = 12;
@@ -10,25 +17,28 @@ const initialCategorySlug = Astro.url.searchParams.get("categoria") || "";
 let categories: Category[] = [];
 let products: Product[] = [];
 let totalProducts = 0;
+let initialSettings: StoreSettings | undefined;
 
 try {
-  const [cats, prodRes] = await Promise.all([
+  const [cats, prodRes, settings] = await Promise.all([
     fetchCategories(),
     fetchProducts({
       category: initialCategorySlug || undefined,
       page: 1,
       limit: PAGE_SIZE,
     }),
+    fetchPublicSettings().catch(() => undefined),
   ]);
   categories = cats;
   products = prodRes.products;
   totalProducts = prodRes.pagination.total;
+  initialSettings = settings;
 } catch {
   // Handle offline backend gracefully
 }
 ---
 
-<BaseLayout title="Catálogo | De a dos mates">
+<BaseLayout title="Catálogo | De a dos mates" initialSettings={initialSettings}>
   <section class="catalog-container">
     <div class="catalog-header">
       <h1 class="catalog-title">Catálogo de productos</h1>

@@ -1,25 +1,33 @@
 ---
 import BaseLayout from "../layouts/BaseLayout/BaseLayout.astro";
 import FeaturedProductsSection from "../components/FeaturedProductsSection/FeaturedProductsSection";
-import { fetchProducts, type Product } from "../lib/api";
+import { fetchProducts, fetchPublicSettings, type Product, type StoreSettings } from "../lib/api";
 import "./index.css";
 
 const PAGE_SIZE = 12;
 
 let featuredProducts: Product[] = [];
 let totalProducts = 0;
+let initialSettings: StoreSettings | undefined;
 let apiOffline = false;
 
 try {
-  const prods = await fetchProducts({ featured: true, page: 1, limit: PAGE_SIZE });
+  const [prods, settings] = await Promise.all([
+    fetchProducts({ featured: true, page: 1, limit: PAGE_SIZE }),
+    fetchPublicSettings().catch(() => undefined),
+  ]);
   featuredProducts = prods.products;
   totalProducts = prods.pagination.total;
+  initialSettings = settings;
 } catch {
   apiOffline = true;
 }
 ---
 
-<BaseLayout title="De a dos mates | Mates, Yerbas, Termos y Bombillas">
+<BaseLayout
+  title="De a dos mates | Mates, Yerbas, Termos y Bombillas"
+  initialSettings={initialSettings}
+>
   <section class="hero-section">
     <div class="hero-bg-wrap" aria-hidden="true">
       <img
@@ -40,7 +48,7 @@ try {
           termos elegidos para durar y acompañar cada charla.
         </p>
         <div class="hero-actions">
-          <a href="/catalogo" class="btn-cuero">
+          <a href="/catalogo" data-astro-prefetch class="btn-cuero">
             <span>Explorar el catálogo</span>
             <span class="material-symbols-outlined hero-btn-icon" aria-hidden="true">
               arrow_forward

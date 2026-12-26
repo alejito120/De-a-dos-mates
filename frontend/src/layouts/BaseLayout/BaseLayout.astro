@@ -5,24 +5,31 @@ import "./BaseLayout.css";
 import CartBadge from "../../components/CartBadge/CartBadge";
 import CartDrawer from "../../components/CartDrawer/CartDrawer";
 import WhatsAppFloat from "../../components/WhatsAppFloat/WhatsAppFloat";
-import { fetchPublicSettings } from "../../lib/api";
+import { fetchPublicSettings, type StoreSettings } from "../../lib/api";
 
 interface Props {
   title?: string;
   description?: string;
+  initialSettings?: StoreSettings;
 }
 
 const {
   title = "De a dos mates | Mates, Yerbas, Termos y Bombillas",
   description = "Tienda online de De a dos mates. Armá tu carrito y realizá tu pedido directo por WhatsApp.",
+  initialSettings,
 } = Astro.props;
 
-let settings = { whatsappSalesPhone: "5493413633233", storeName: "De a dos mates" };
+let settings = initialSettings ?? {
+  whatsappSalesPhone: "5493413633233",
+  storeName: "De a dos mates",
+};
 
-try {
-  settings = await fetchPublicSettings();
-} catch {
-  // Fallback when backend is offline
+if (!initialSettings) {
+  try {
+    settings = await fetchPublicSettings();
+  } catch {
+    // Fallback when backend is offline
+  }
 }
 
 const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
@@ -49,6 +56,7 @@ const navItems = [
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="preload" as="image" href="/logo-letras-verde.png" />
     <link rel="preload" as="image" href="/logo-letras-blanco.png" />
+    <link rel="preconnect" href="https://rmrfbpulqsncchncflxi.supabase.co" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -96,14 +104,14 @@ const navItems = [
         preloader.dataset.started = "true";
         document.documentElement.style.overflow = "hidden";
 
-        const minDelayMs = 1000;
-        const maxWaitMs = 4500;
+        const minDelayMs = 450;
+        const maxWaitMs = 1800;
 
-        const waitForWindowLoad = new Promise((resolve) => {
-          if (document.readyState === "complete") {
+        const waitForDomReady = new Promise((resolve) => {
+          if (document.readyState !== "loading") {
             resolve();
           } else {
-            window.addEventListener("load", () => resolve(), { once: true });
+            document.addEventListener("DOMContentLoaded", () => resolve(), { once: true });
           }
         });
 
@@ -121,11 +129,11 @@ const navItems = [
         const waitForVisibleProductImages = () => {
           const imgs = Array.from(
             document.querySelectorAll(
-              ".products-grid img, .catalog-grid img, .product-main-image-box img"
+              ".products-grid .product-card-img, .catalog-grid .product-card-img, .product-main-image-box img"
             )
           ).filter((img) => {
             const rect = img.getBoundingClientRect();
-            return rect.top < window.innerHeight * 1.25;
+            return rect.top < window.innerHeight * 1.1;
           });
           return Promise.all(imgs.map(waitForImg));
         };
@@ -136,7 +144,7 @@ const navItems = [
         const minTimer = new Promise((resolve) => setTimeout(resolve, minDelayMs));
         const maxTimer = new Promise((resolve) => setTimeout(resolve, maxWaitMs));
 
-        const contentReady = waitForWindowLoad.then(() =>
+        const contentReady = waitForDomReady.then(() =>
           Promise.all([waitForImg(logoGreen), waitForImg(logoWhite), waitForVisibleProductImages()])
         );
 
@@ -176,6 +184,7 @@ const navItems = [
           {navItems.map((item) => (
             <a
               href={item.href}
+              data-astro-prefetch
               data-label={item.label}
               aria-current={item.active ? "page" : undefined}
               class={`nav-link-underline ${item.active ? "nav-link-active" : ""}`}
@@ -195,6 +204,7 @@ const navItems = [
         {navItems.map((item) => (
           <a
             href={item.href}
+            data-astro-prefetch
             data-label={item.label}
             aria-current={item.active ? "page" : undefined}
             class={`nav-link-underline ${item.active ? "nav-link-active" : ""}`}
