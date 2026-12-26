@@ -8,19 +8,12 @@ const PAGE_SIZE = 12;
 
 let featuredProducts: Product[] = [];
 let totalProducts = 0;
-let featuredOnly = true;
 let apiOffline = false;
 
 try {
   const prods = await fetchProducts({ featured: true, page: 1, limit: PAGE_SIZE });
   featuredProducts = prods.products;
   totalProducts = prods.pagination.total;
-  if (featuredProducts.length === 0) {
-    featuredOnly = false;
-    const fallback = await fetchProducts({ page: 1, limit: PAGE_SIZE });
-    featuredProducts = fallback.products;
-    totalProducts = fallback.pagination.total;
-  }
 } catch {
   apiOffline = true;
 }
@@ -89,12 +82,11 @@ try {
       <FeaturedProductsSection
         initialProducts={featuredProducts}
         initialTotal={totalProducts}
-        featuredOnly={featuredOnly}
         client:load
       />
     ) : (
       <div class="empty-box-soft">
-        Todavía no hay productos cargados. Podés crearlos desde{" "}
+        Todavía no hay productos destacados cargados. Podés marcarlos desde{" "}
         <a href="/admin" class="empty-admin-link">/admin</a>.
       </div>
     )}

@@ -22,8 +22,7 @@ Plataforma web de catálogo, carrito con checkout por WhatsApp y panel de gesti�
   - **Botón flotante de WhatsApp** fijo abajo a la derecha en toda la tienda para consultas rápidas.
 - **Administrador (`/admin`, login JWT):**
   - **Productos:** CRUD completo (crear, listar, editar, subir imágenes y eliminar).
-  - **Configuración:** editar el número de WhatsApp de ventas (inicial: `5493413633233` / `+54 341 363 3233`), nombre de la tienda, cambiar Gmail/correo de acceso y teléfono de recuperación (`PATCH /api/auth/account`), y cambiar contraseña admin (`PATCH /api/auth/password`).
-  - **Recuperación de contraseña:** flujo desde el login (`/admin`) por **Gmail** (SMTP opcional vía `SMTP_*` en `.env`, con código de desarrollo en entorno local) o **número de teléfono** (`POST /api/auth/forgot-password` y `POST /api/auth/reset-password`).
+  - **Configuración:** editar el número de WhatsApp de ventas (inicial: `5493413633233` / `+54 341 363 3233`), nombre de la tienda y cambiar contraseña admin.
 
 ## Entidades de Productos Actuales
 Todos los productos comparten base común (`name`, `slug`, `sku`, `description`, `price`, `compareAtPrice`, `isAvailable`, `isFeatured`, `isActive`, `images`) y validan sus `attributes` dinámicamente contra `Category.attributeSchema`:

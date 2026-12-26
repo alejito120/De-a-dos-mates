@@ -45,54 +45,6 @@
     @apply font-label text-xs font-bold text-primary hover:text-secondary hover:underline;
   }
 
-  .admin-label-row {
-    @apply mb-1 flex items-center justify-between gap-2;
-  }
-
-  .admin-label-row .admin-label {
-    @apply mb-0;
-  }
-
-  .admin-forgot-link {
-    @apply font-label text-xs font-bold text-secondary hover:text-primary hover:underline cursor-pointer;
-  }
-
-  .admin-alert-success {
-    @apply rounded-[6px] border border-success/30 bg-on-primary-container/50 p-3.5 font-body text-sm text-primary;
-  }
-
-  .admin-channel-tabs {
-    @apply grid grid-cols-2 gap-2;
-  }
-
-  .admin-channel-btn {
-    @apply rounded-[4px] border px-3 py-2 font-label text-xs font-bold transition-colors duration-150 cursor-pointer;
-  }
-
-  .admin-channel-active {
-    @apply border-primary bg-primary text-on-primary;
-  }
-
-  .admin-channel-idle {
-    @apply border-outline-variant bg-surface-container-low text-on-surface-variant hover:border-primary hover:text-primary;
-  }
-
-  .admin-recovery-notice {
-    @apply space-y-2 rounded-[4px] border border-outline-variant bg-surface-container-low p-3.5 font-body text-xs text-on-surface;
-  }
-
-  .admin-recovery-dev-code {
-    @apply font-mono text-sm text-primary;
-  }
-
-  .admin-recovery-wa-link {
-    @apply inline-block font-label text-xs font-bold text-secondary underline hover:text-primary;
-  }
-
-  .admin-recovery-back-btn {
-    @apply w-full rounded-[4px] py-2 text-center font-label text-xs font-bold text-on-surface-variant transition-colors duration-150 hover:bg-surface-container hover:text-primary cursor-pointer;
-  }
-
   .admin-shell {
     @apply min-h-screen bg-surface;
   }

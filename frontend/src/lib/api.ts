@@ -228,18 +228,10 @@ export async function createWhatsAppCheckout(payload: {
 
 // --- Admin API ---
 
-export interface AdminProfile {
-  id: number;
-  email: string;
-  name: string;
-  recoveryPhone: string | null;
-  role: string;
-}
-
 export async function adminLogin(email: string, password: string) {
   return apiRequest<{
     token: string;
-    admin: AdminProfile;
+    admin: { id: number; email: string; name: string; role: string };
   }>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
@@ -247,23 +239,10 @@ export async function adminLogin(email: string, password: string) {
 }
 
 export async function adminMe() {
-  return apiRequest<{ admin: AdminProfile }>("/api/auth/me", { auth: true });
-}
-
-export async function adminUpdateAccount(payload: {
-  email: string;
-  recoveryPhone: string | null;
-  currentPassword: string;
-}) {
-  return apiRequest<{
-    token: string;
-    admin: AdminProfile;
-    message: string;
-  }>("/api/auth/account", {
-    method: "PATCH",
-    auth: true,
-    body: JSON.stringify(payload),
-  });
+  return apiRequest<{ admin: { id: number; email: string; name: string; role: string } }>(
+    "/api/auth/me",
+    { auth: true }
+  );
 }
 
 export async function adminChangePassword(currentPassword: string, newPassword: string) {
@@ -271,35 +250,6 @@ export async function adminChangePassword(currentPassword: string, newPassword: 
     method: "PATCH",
     auth: true,
     body: JSON.stringify({ currentPassword, newPassword }),
-  });
-}
-
-export async function adminForgotPassword(payload: {
-  channel: "email" | "phone";
-  identifier: string;
-}) {
-  return apiRequest<{
-    message: string;
-    channel: "email" | "phone";
-    delivered: boolean;
-    deliveryMode?: "smtp" | "whatsapp" | "local";
-    whatsappUrl?: string;
-    devCode?: string;
-  }>("/api/auth/forgot-password", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function adminResetPassword(payload: {
-  channel: "email" | "phone";
-  identifier: string;
-  code: string;
-  newPassword: string;
-}) {
-  return apiRequest<{ message: string }>("/api/auth/reset-password", {
-    method: "POST",
-    body: JSON.stringify(payload),
   });
 }
 

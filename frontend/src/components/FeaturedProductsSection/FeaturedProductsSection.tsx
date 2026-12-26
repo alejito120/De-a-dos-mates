@@ -6,7 +6,6 @@ import "./FeaturedProductsSection.css";
 interface Props {
   initialProducts: Product[];
   initialTotal: number;
-  featuredOnly: boolean;
 }
 
 const PAGE_SIZE = 12;
@@ -14,7 +13,6 @@ const PAGE_SIZE = 12;
 export default function FeaturedProductsSection({
   initialProducts,
   initialTotal,
-  featuredOnly,
 }: Props) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [total, setTotal] = useState(initialTotal);
@@ -32,7 +30,7 @@ export default function FeaturedProductsSection({
 
     try {
       const res = await fetchProducts({
-        featured: featuredOnly || undefined,
+        featured: true,
         page: nextPage,
         limit: PAGE_SIZE,
       });

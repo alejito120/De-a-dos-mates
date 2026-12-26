@@ -5,14 +5,6 @@
     @apply grid gap-6 lg:grid-cols-2;
   }
 
-  .settings-card-full {
-    @apply lg:col-span-2;
-  }
-
-  .settings-pwd-grid {
-    @apply grid gap-4 md:grid-cols-3;
-  }
-
   .settings-heading {
     @apply font-display text-xl font-semibold text-primary;
   }
