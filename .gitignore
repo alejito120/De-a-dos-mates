@@ -17,10 +17,6 @@ backend/dist/
 *.log
 npm-debug.log*
 
-# Uploaded product images (keep folder tracked)
-backend/uploads/*
-!backend/uploads/.gitkeep
-
 # OS / Editor
 .DS_Store
 Thumbs.db

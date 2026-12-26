@@ -4,8 +4,8 @@ Plataforma web de catálogo, carrito con checkout por WhatsApp y panel de gesti�
 
 ## Stack Tecnológico
 - **Frontend:** Astro (modo SSR con `@astrojs/node`) + islas de React + Tailwind CSS + `nanostores` (carrito persistido en `localStorage`). Puerto dev: `4321`.
-- **Backend:** Node.js + Express + TypeScript + Zod + JWT + `multer` (imágenes locales en `backend/uploads/`) + `express-rate-limit`. Puerto dev: `3001`.
-- **Base de Datos y ORM:** SQL Server Express (TCP/IP en puerto `1433`, autenticación mixta) + **Prisma ORM**.
+- **Backend:** Node.js + Express + TypeScript + Zod + JWT + `multer` (en memoria hacia **Supabase Storage**) + `express-rate-limit`. Puerto dev: `3001`.
+- **Base de Datos y ORM:** **Supabase PostgreSQL** (via `DATABASE_URL` con pooling y `DIRECT_URL` para migraciones) + **Prisma ORM**.
 - **Estructura:** Monorepo con npm workspaces (`backend/` y `frontend/`).
 
 ## Reglas de Negocio y Roles
@@ -47,7 +47,7 @@ Todos los productos comparten base común (`name`, `slug`, `sku`, `description`,
    - `material` (Alpaca, Acero inoxidable, Bronce, Plata, etc.)
 
 ## Convenciones Técnicas Clave
-- En Prisma + SQL Server no hay `enum` ni `Json` nativo: usar `String` / `@db.NVarChar(Max)` y validar con Zod en Express.
-- `ProductImage -> Product` usa `onDelete: Cascade` y `Product -> Category` usa `onDelete: NoAction` para evitar errores de múltiples cascadas en SQL Server (`Error 1785`).
+- En Prisma + PostgreSQL los campos JSON flexibles (`attributeSchema`, `attributes`) se almacenan como `String` (`@db.Text`) y se validan con Zod en Express.
+- `ProductImage -> Product` usa `onDelete: Cascade` y `Product -> Category` usa `onDelete: NoAction`.
 - **Sistema de diseño (`frontend/src/styles/global.css`):** superficie base papel crema (`#FDF9F1`), verde bosque (`#032710` / `#1B3D24`), marrón cuero (`#7E5538`), tipografías `Podkova` (títulos), `Lato` (cuerpo/etiquetas) y `Spline Sans Mono` (precios/cantidades con `tabular-nums`), bordes finos (`outline-variant: #C2C8BF`) y esquinas sutiles (`4px`–`6px`; `9999px` solo en botones circulares de ícono).
 - Mantener este archivo actualizado cuando se agreguen o modifiquen entidades, rutas o convenciones importantes.

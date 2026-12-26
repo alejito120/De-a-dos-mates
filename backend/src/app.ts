@@ -36,8 +36,6 @@ export function createApp(db: PrismaClient = prisma) {
   );
   app.use(express.json({ limit: "2mb" }));
 
-  app.use("/uploads", express.static(env.UPLOAD_DIR));
-
   app.use("/api/health", createHealthRouter(db));
   app.use("/api/auth", createAuthRouter(db));
   app.use("/api/categories", createCategoriesRouter(db));

@@ -4,7 +4,8 @@ import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
 import { asyncHandler, HttpError } from "../middlewares/errorHandler.js";
 import { requireAdmin, hasValidAdminToken } from "../middlewares/auth.js";
-import { deleteUploadedFile, uploadProductImages } from "../middlewares/upload.js";
+import { uploadProductImages } from "../middlewares/upload.js";
+import { deleteStoredImage, uploadProductImage } from "../lib/storage.js";
 import {
   parseAttributeSchemaJson,
   parseProductAttributesJson,
@@ -295,7 +296,7 @@ export function createProductsRouter(db: PrismaClient): Router {
       await db.product.delete({ where: { id } });
 
       for (const img of existing.images) {
-        deleteUploadedFile(img.url);
+        await deleteStoredImage(img.url);
       }
 
       res.json({ message: "Producto eliminado correctamente" });
@@ -308,15 +309,9 @@ export function createProductsRouter(db: PrismaClient): Router {
     uploadProductImages.array("images", 3),
     asyncHandler(async (req, res) => {
       const files = (req.files as Express.Multer.File[] | undefined) ?? [];
-      const cleanupUploadedFiles = () => {
-        for (const file of files) {
-          deleteUploadedFile(`/uploads/${file.filename}`);
-        }
-      };
 
       const id = Number(req.params.id);
       if (!Number.isInteger(id) || id <= 0) {
-        cleanupUploadedFiles();
         throw new HttpError(400, "ID de producto inválido");
       }
 
@@ -325,7 +320,6 @@ export function createProductsRouter(db: PrismaClient): Router {
         include: { images: { orderBy: { displayOrder: "asc" } } },
       });
       if (!product) {
-        cleanupUploadedFiles();
         throw new HttpError(404, "Producto no encontrado");
       }
 
@@ -334,7 +328,6 @@ export function createProductsRouter(db: PrismaClient): Router {
       }
 
       if (product.images.length + files.length > 3) {
-        cleanupUploadedFiles();
         throw new HttpError(400, "Cada producto puede tener como máximo 3 fotos");
       }
 
@@ -360,21 +353,29 @@ export function createProductsRouter(db: PrismaClient): Router {
       const hasPrimary = validPrimaryIndex !== null || product.images.some((img) => img.isPrimary);
       let nextOrder = product.images.length;
 
+      const uploadedUrls: string[] = [];
       const createdImages = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const isPrimary =
-          validPrimaryIndex !== null ? i === validPrimaryIndex : !hasPrimary && i === 0;
-        const created = await db.productImage.create({
-          data: {
-            productId: id,
-            url: `/uploads/${file.filename}`,
-            altText: product.name,
-            isPrimary,
-            displayOrder: nextOrder++,
-          },
-        });
-        createdImages.push(created);
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const url = await uploadProductImage(file.buffer, file.originalname, file.mimetype);
+          uploadedUrls.push(url);
+          const isPrimary =
+            validPrimaryIndex !== null ? i === validPrimaryIndex : !hasPrimary && i === 0;
+          const created = await db.productImage.create({
+            data: {
+              productId: id,
+              url,
+              altText: product.name,
+              isPrimary,
+              displayOrder: nextOrder++,
+            },
+          });
+          createdImages.push(created);
+        }
+      } catch (err) {
+        await Promise.all(uploadedUrls.map((url) => deleteStoredImage(url)));
+        throw err;
       }
 
       res.status(201).json({ images: createdImages });
@@ -402,7 +403,7 @@ export function createProductsRouter(db: PrismaClient): Router {
       }
 
       await db.productImage.delete({ where: { id: imageId } });
-      deleteUploadedFile(image.url);
+      await deleteStoredImage(image.url);
 
       if (image.isPrimary) {
         const nextImage = await db.productImage.findFirst({

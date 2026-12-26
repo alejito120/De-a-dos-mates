@@ -68,7 +68,7 @@ function createMockPrisma() {
       findUnique: vi.fn().mockResolvedValue({
         id: 100,
         productId: 10,
-        url: "/uploads/test.jpg",
+        url: "https://example.supabase.co/storage/v1/object/public/product-images/products/test.jpg",
         altText: "Test",
         isPrimary: true,
         displayOrder: 0,
